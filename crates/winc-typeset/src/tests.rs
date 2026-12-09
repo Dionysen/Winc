@@ -273,11 +273,29 @@ fn code_blocks_keep_their_text_and_are_highlighted() {
     assert!(texts(out).iter().any(|t| t.2 == TOKEN));
 }
 
+/// 代码块描一圈 1px 的边框，颜色与表格的内部分割线相同。
+#[test]
+fn fenced_code_blocks_have_a_table_line_border() {
+    let laid = lay("```\nlet x = 1;\n```\n", 600.0);
+    let border = laid[0].0.items.iter().find_map(|item| match item {
+        Item::Path { width, color, .. } => Some((*width, *color)),
+        _ => None,
+    });
+    let colors = Colors::new(TEXT, Color::hex(0x808080), Color::hex(0x3574f0), false);
+    assert_eq!(border, Some((1.0, colors.table_line)));
+}
+
 #[test]
 fn style_settings_change_code_and_inline_radii() {
     let mut renderer = Renderer::offscreen(800.0, 600.0, 1.0, Color::hex(0xffffff)).unwrap();
     let images = HashMap::new();
-    let laid = lay_in(&mut renderer, "`x`\n\n```\ny\n```\n", 600.0, &images, (0.0, 0.0));
+    let laid = lay_in(
+        &mut renderer,
+        "`x`\n\n```\ny\n```\n",
+        600.0,
+        &images,
+        (0.0, 0.0),
+    );
     let default_inline = laid[0].0.items.iter().find_map(|item| match item {
         Item::Fill { radius, .. } if *radius > 0.0 => Some(*radius),
         _ => None,

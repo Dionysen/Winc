@@ -82,6 +82,12 @@ impl Cx<'_, '_> {
                 radius: self.code_block_radius,
             },
         );
+        // 边框与表格内部分割线同色、同粗：代码块在浅色底上仍看得出边界。
+        out.push(Item::path(
+            rounded_frame(rect, self.code_block_radius),
+            1.0,
+            self.colors.table_line,
+        ));
         // 放在代码后面：按钮盖在文字上。
         out.push(Item::Code {
             rect,

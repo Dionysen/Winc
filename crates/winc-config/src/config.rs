@@ -222,6 +222,8 @@ pub struct Config {
     pub markdown_table_lines: Option<bool>,
     /// 一、二级标题下方是否画一道横线，默认为是；三级及以后的标题本来不画。
     pub markdown_heading_underline: Option<bool>,
+    /// 表格内容较宽时是否可以占用正文两侧的留白，默认为是；为否时最宽为一栏，更宽时横向滚动。
+    pub markdown_table_bleed: Option<bool>,
     /// Markdown 预览是否显示行号，默认为是：可编辑的预览在左侧写原文行号，其余预览在代码块中
     /// 写从 1 起的行号。
     pub markdown_line_numbers: Option<bool>,

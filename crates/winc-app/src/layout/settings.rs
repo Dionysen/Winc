@@ -209,6 +209,8 @@ pub enum Setting {
     MarkdownTableLines,
     /// 一、二级标题下方画横线（`markdown.headingUnderline`）。
     MarkdownHeadingUnderline,
+    /// 表格可占用两侧留白而变宽（`markdown.tableBleed`）。
+    MarkdownTableBleed,
     /// Markdown 预览显示行号（`markdown.lineNumbers`）。
     MarkdownLineNumbers,
     /// Markdown 预览中段落里的单个换行按空格连接（`markdown.strictLineBreaks`）。
@@ -551,6 +553,7 @@ impl Setting {
             S::MarkdownTableRadius => "markdown.tableRadius",
             S::MarkdownTableLines => "markdown.tableLines",
             S::MarkdownHeadingUnderline => "markdown.headingUnderline",
+            S::MarkdownTableBleed => "markdown.tableBleed",
             S::MarkdownLineNumbers => "markdown.lineNumbers",
             S::MarkdownStrictBreaks => "markdown.strictLineBreaks",
             S::MarkdownOutline => "markdown.outline",
@@ -733,6 +736,7 @@ impl Setting {
             Setting::MarkdownTableRadius => t!("settings-markdown-table-radius"),
             Setting::MarkdownTableLines => t!("settings-markdown-table-lines"),
             Setting::MarkdownHeadingUnderline => t!("settings-markdown-heading-underline"),
+            Setting::MarkdownTableBleed => t!("settings-markdown-table-bleed"),
             Setting::MarkdownLineNumbers => t!("settings-markdown-line-numbers"),
             Setting::MarkdownStrictBreaks => t!("settings-markdown-strict-breaks"),
             Setting::MarkdownOutline => t!("settings-markdown-outline"),
@@ -934,6 +938,7 @@ impl Setting {
             Setting::MarkdownHeadingUnderline => {
                 Some(t!("settings-markdown-heading-underline-desc"))
             }
+            Setting::MarkdownTableBleed => Some(t!("settings-markdown-table-bleed-desc")),
             Setting::MarkdownLineNumbers => Some(t!("settings-markdown-line-numbers-desc")),
             Setting::MarkdownStrictBreaks => Some(t!("settings-markdown-strict-breaks-desc")),
             Setting::MarkdownOutline => Some(t!("settings-markdown-outline-desc")),

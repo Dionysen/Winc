@@ -1039,6 +1039,11 @@ impl App {
         self.config.markdown_heading_underline != Some(false)
     }
 
+    /// 表格内容较宽时是否可占用两侧留白（`markdown.tableBleed`，默认为是）。
+    pub(crate) fn markdown_table_bleed_on(&self) -> bool {
+        self.config.markdown_table_bleed != Some(false)
+    }
+
     /// 当前标签是否为可直接编辑的 Markdown 预览（只看预览）。
     pub(crate) fn markdown_live(&self) -> bool {
         shown_area(self).is_some_and(|a| a == self.layout.editor)
