@@ -85,7 +85,16 @@ pub(super) fn with_cx<R>(
     let markdown = &mut app.preview.markdown;
     markdown.memo.prepare(winc_typeset::memo_key(|h| {
         use std::hash::Hash;
-        for v in [key.width, key.base, key.tall] {
+        for v in [
+            key.width,
+            key.base,
+            key.tall,
+            key.line_height,
+            key.block_spacing,
+            key.code_block_radius,
+            key.inline_code_radius,
+            key.table_radius,
+        ] {
             v.to_bits().hash(h);
         }
         for c in [key.text, key.background] {
@@ -125,6 +134,11 @@ pub(super) fn with_cx<R>(
         repeat: 0,
         toggles: HashMap::new(),
         bleed: key.bleed,
+        line_height: key.line_height,
+        block_spacing: key.block_spacing,
+        code_block_radius: key.code_block_radius,
+        inline_code_radius: key.inline_code_radius,
+        table_radius: key.table_radius,
     };
     let env = Env {
         color: cx.colors.text,

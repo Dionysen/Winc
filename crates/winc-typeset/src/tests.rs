@@ -57,6 +57,11 @@ fn lay_in(
             repeat: 0,
             toggles: HashMap::new(),
             bleed,
+            line_height: LINE_HEIGHT,
+            block_spacing: BLOCK_SPACING,
+            code_block_radius: CODE_BLOCK_RADIUS,
+            inline_code_radius: INLINE_CODE_RADIUS,
+            table_radius: TABLE_RADIUS,
         };
         let env = Env {
             color: TEXT,

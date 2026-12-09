@@ -180,6 +180,11 @@ fn lay_diagram(
         repeat: 0,
         toggles: HashMap::new(),
         bleed: (0.0, 0.0),
+        line_height: winc_typeset::LINE_HEIGHT,
+        block_spacing: winc_typeset::BLOCK_SPACING,
+        code_block_radius: winc_typeset::CODE_BLOCK_RADIUS,
+        inline_code_radius: winc_typeset::INLINE_CODE_RADIUS,
+        table_radius: winc_typeset::TABLE_RADIUS,
     };
     let env = Env {
         color: cx.colors.text,

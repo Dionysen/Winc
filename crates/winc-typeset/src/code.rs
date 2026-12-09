@@ -79,7 +79,7 @@ impl Cx<'_, '_> {
             Item::Fill {
                 rect,
                 color: self.colors.code_block,
-                radius: 6.0,
+                radius: self.code_block_radius,
             },
         );
         // 放在代码后面：按钮盖在文字上。
