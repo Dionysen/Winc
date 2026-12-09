@@ -108,6 +108,8 @@ impl Setting {
             | Setting::Animations
             | Setting::SmoothScrolling
             | Setting::RemoteImages
+            | Setting::MarkdownTableLines
+            | Setting::MarkdownHeadingUnderline
             | Setting::MarkdownLineNumbers
             | Setting::MarkdownStrictBreaks
             | Setting::MarkdownOutline

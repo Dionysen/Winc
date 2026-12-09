@@ -710,6 +710,10 @@ pub struct Cx<'a, 'f> {
     pub inline_code_radius: f32,
     /// 表格外框与表头顶角圆角（逻辑像素）。
     pub table_radius: f32,
+    /// 表格是否画出列间竖线（完整网格）。
+    pub table_lines: bool,
+    /// 一、二级标题下方是否画一道横线。
+    pub heading_underline: bool,
 }
 
 /// 解析之后的改动：解析结果中的原文位置换算为当前文字中的位置（字节偏移）。

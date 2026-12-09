@@ -205,6 +205,10 @@ pub enum Setting {
     MarkdownInlineCodeRadius,
     /// 表格外框圆角（`markdown.tableRadius`）。
     MarkdownTableRadius,
+    /// 表格画出列间竖线（`markdown.tableLines`）。
+    MarkdownTableLines,
+    /// 一、二级标题下方画横线（`markdown.headingUnderline`）。
+    MarkdownHeadingUnderline,
     /// Markdown 预览显示行号（`markdown.lineNumbers`）。
     MarkdownLineNumbers,
     /// Markdown 预览中段落里的单个换行按空格连接（`markdown.strictLineBreaks`）。
@@ -545,6 +549,8 @@ impl Setting {
             S::MarkdownCodeBlockRadius => "markdown.codeBlockRadius",
             S::MarkdownInlineCodeRadius => "markdown.inlineCodeRadius",
             S::MarkdownTableRadius => "markdown.tableRadius",
+            S::MarkdownTableLines => "markdown.tableLines",
+            S::MarkdownHeadingUnderline => "markdown.headingUnderline",
             S::MarkdownLineNumbers => "markdown.lineNumbers",
             S::MarkdownStrictBreaks => "markdown.strictLineBreaks",
             S::MarkdownOutline => "markdown.outline",
@@ -725,6 +731,8 @@ impl Setting {
             Setting::MarkdownCodeBlockRadius => t!("settings-markdown-code-block-radius"),
             Setting::MarkdownInlineCodeRadius => t!("settings-markdown-inline-code-radius"),
             Setting::MarkdownTableRadius => t!("settings-markdown-table-radius"),
+            Setting::MarkdownTableLines => t!("settings-markdown-table-lines"),
+            Setting::MarkdownHeadingUnderline => t!("settings-markdown-heading-underline"),
             Setting::MarkdownLineNumbers => t!("settings-markdown-line-numbers"),
             Setting::MarkdownStrictBreaks => t!("settings-markdown-strict-breaks"),
             Setting::MarkdownOutline => t!("settings-markdown-outline"),
@@ -922,6 +930,10 @@ impl Setting {
                 Some(t!("settings-markdown-inline-code-radius-desc"))
             }
             Setting::MarkdownTableRadius => Some(t!("settings-markdown-table-radius-desc")),
+            Setting::MarkdownTableLines => Some(t!("settings-markdown-table-lines-desc")),
+            Setting::MarkdownHeadingUnderline => {
+                Some(t!("settings-markdown-heading-underline-desc"))
+            }
             Setting::MarkdownLineNumbers => Some(t!("settings-markdown-line-numbers-desc")),
             Setting::MarkdownStrictBreaks => Some(t!("settings-markdown-strict-breaks-desc")),
             Setting::MarkdownOutline => Some(t!("settings-markdown-outline-desc")),

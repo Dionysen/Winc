@@ -62,6 +62,8 @@ fn lay_in(
             code_block_radius: CODE_BLOCK_RADIUS,
             inline_code_radius: INLINE_CODE_RADIUS,
             table_radius: TABLE_RADIUS,
+            table_lines: false,
+            heading_underline: true,
         };
         let env = Env {
             color: TEXT,
@@ -322,6 +324,8 @@ fn style_settings_change_code_and_inline_radii() {
             code_block_radius: 12.0,
             inline_code_radius: 1.0,
             table_radius: TABLE_RADIUS,
+            table_lines: false,
+            heading_underline: true,
         };
         let env = Env {
             color: TEXT,
@@ -342,6 +346,79 @@ fn style_settings_change_code_and_inline_radii() {
         }
     });
     assert_eq!(radii, [1.0, 12.0]);
+}
+
+/// 表格竖线开关与标题下划线开关分别控制竖线与 H1/H2 下的横线。
+#[test]
+fn line_switches_control_table_columns_and_heading_rules() {
+    let markdown = "# t\n\n| a | b |\n| - | - |\n| 1 | 2 |\n";
+    let counts = |table_lines: bool, heading_underline: bool| {
+        let mut renderer = Renderer::offscreen(800.0, 600.0, 1.0, Color::hex(0xffffff)).unwrap();
+        let parsed = winc_preview::markdown::parse(markdown);
+        let images = HashMap::new();
+        let toggled = HashSet::new();
+        let mut memo = Memo::default();
+        let mut vertical = 0;
+        let mut rules = 0;
+        renderer.draw(|frame| {
+            let accent = Color::hex(0x3574f0);
+            let mut cx = Cx {
+                frame,
+                base: 16.0,
+                prose: FontKind::Ui,
+                token: &|_| TOKEN,
+                surface: Color::hex(0xffffff),
+                accent,
+                colors: Colors::new(TEXT, Color::hex(0x808080), accent, false),
+                dark: false,
+                images: &images,
+                image_path: &|_| None,
+                wanted: Vec::new(),
+                memo: &mut memo,
+                toggled: &toggled,
+                text: String::new(),
+                chars: 0,
+                raw: None,
+                cell: None,
+                preedit: false,
+                line_numbers: false,
+                tall: f32::INFINITY,
+                repeat: 0,
+                toggles: HashMap::new(),
+                bleed: (0.0, 0.0),
+                line_height: LINE_HEIGHT,
+                block_spacing: BLOCK_SPACING,
+                code_block_radius: CODE_BLOCK_RADIUS,
+                inline_code_radius: INLINE_CODE_RADIUS,
+                table_radius: TABLE_RADIUS,
+                table_lines,
+                heading_underline,
+            };
+            let env = Env {
+                color: TEXT,
+                depth: 0,
+            };
+            for (i, block) in parsed.blocks.iter().enumerate() {
+                let mut out = Out::default();
+                cx.block(block, 0.0, 0.0, 600.0, env, &mut out);
+                for item in &out.items {
+                    if let Item::Fill { rect, .. } = item {
+                        if i == 0 && rect.h <= 1.0 {
+                            rules += 1;
+                        }
+                        if i != 0 && rect.w <= 1.0 && rect.h > 1.0 {
+                            vertical += 1;
+                        }
+                    }
+                }
+            }
+        });
+        (vertical, rules)
+    };
+    // 默认：无竖线，标题下有横线。
+    assert_eq!(counts(false, true), (0, 1));
+    // 开竖线：两列之间一道；关下划线：标题下不再有横线。
+    assert_eq!(counts(true, false), (1, 0));
 }
 
 #[test]

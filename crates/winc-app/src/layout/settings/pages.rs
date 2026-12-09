@@ -296,6 +296,8 @@ impl SettingsPage {
                         S::MarkdownCodeBlockRadius,
                         S::MarkdownInlineCodeRadius,
                         S::MarkdownTableRadius,
+                        S::MarkdownTableLines,
+                        S::MarkdownHeadingUnderline,
                     ],
                 ),
                 group(
@@ -582,6 +584,8 @@ impl Setting {
             | S::MarkdownCodeBlockRadius
             | S::MarkdownInlineCodeRadius
             | S::MarkdownTableRadius
+            | S::MarkdownTableLines
+            | S::MarkdownHeadingUnderline
             | S::TextWidth
             | S::MarkdownLineNumbers
             | S::MarkdownStrictBreaks

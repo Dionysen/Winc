@@ -356,6 +356,8 @@ const MARKDOWN: &[Field] = &[
         },
         write: |config| config.markdown_table_radius.map(number),
     },
+    bool_field!("tableLines", markdown_table_lines),
+    bool_field!("headingUnderline", markdown_heading_underline),
     bool_field!("lineNumbers", markdown_line_numbers),
     bool_field!("strictLineBreaks", markdown_strict_breaks),
     bool_field!("outline", markdown_outline),

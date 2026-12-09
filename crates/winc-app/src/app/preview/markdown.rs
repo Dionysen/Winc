@@ -1029,6 +1029,16 @@ impl App {
         self.config.markdown_line_numbers != Some(false)
     }
 
+    /// Markdown 预览的表格是否画列间竖线（`markdown.tableLines`，默认为否）。
+    pub(crate) fn markdown_table_lines_on(&self) -> bool {
+        self.config.markdown_table_lines == Some(true)
+    }
+
+    /// 一、二级标题下方是否画横线（`markdown.headingUnderline`，默认为是）。
+    pub(crate) fn markdown_heading_underline_on(&self) -> bool {
+        self.config.markdown_heading_underline != Some(false)
+    }
+
     /// 当前标签是否为可直接编辑的 Markdown 预览（只看预览）。
     pub(crate) fn markdown_live(&self) -> bool {
         shown_area(self).is_some_and(|a| a == self.layout.editor)

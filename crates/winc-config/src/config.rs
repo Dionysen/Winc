@@ -218,6 +218,10 @@ pub struct Config {
     /// 表格外框与表头顶角圆角（逻辑像素）；未设置时为 6。可用范围见
     /// [`Config::MARKDOWN_RADIUS_RANGE`]。
     pub markdown_table_radius: Option<f32>,
+    /// Markdown 预览的表格是否画出列间竖线（完整网格），默认为否：只有外框和行间横线。
+    pub markdown_table_lines: Option<bool>,
+    /// 一、二级标题下方是否画一道横线，默认为是；三级及以后的标题本来不画。
+    pub markdown_heading_underline: Option<bool>,
     /// Markdown 预览是否显示行号，默认为是：可编辑的预览在左侧写原文行号，其余预览在代码块中
     /// 写从 1 起的行号。
     pub markdown_line_numbers: Option<bool>,
