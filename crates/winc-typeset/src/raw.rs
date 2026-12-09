@@ -365,11 +365,13 @@ impl Cx<'_, '_> {
             },
         );
         // 边框与排版后的代码块、表格内部分割线一致，进入编辑时外观不变。
-        out.push(Item::path(
-            rounded_frame(rect, self.code_block_radius),
-            1.0,
-            self.colors.table_line,
-        ));
+        if self.code_block_border {
+            out.push(Item::path(
+                rounded_frame(rect, self.code_block_radius),
+                1.0,
+                self.colors.table_line,
+            ));
+        }
         // 代码块在编辑时同样显示复制按钮，复制围栏之间的代码。
         if fenced && !matches!(lang, "mermaid" | "latex") {
             out.push(Item::Code {

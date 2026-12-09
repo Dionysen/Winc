@@ -185,6 +185,7 @@ fn lay_diagram(
         code_block_radius: winc_typeset::CODE_BLOCK_RADIUS,
         inline_code_radius: winc_typeset::INLINE_CODE_RADIUS,
         table_radius: winc_typeset::TABLE_RADIUS,
+        code_block_border: true,
         table_lines: false,
         heading_underline: true,
     };

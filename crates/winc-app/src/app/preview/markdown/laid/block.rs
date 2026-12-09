@@ -97,6 +97,7 @@ pub(super) fn with_cx<R>(
         ] {
             v.to_bits().hash(h);
         }
+        key.code_block_border.hash(h);
         key.table_lines.hash(h);
         key.heading_underline.hash(h);
         for c in [key.text, key.background] {
@@ -141,6 +142,7 @@ pub(super) fn with_cx<R>(
         code_block_radius: key.code_block_radius,
         inline_code_radius: key.inline_code_radius,
         table_radius: key.table_radius,
+        code_block_border: key.code_block_border,
         table_lines: key.table_lines,
         heading_underline: key.heading_underline,
     };

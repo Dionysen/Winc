@@ -591,6 +591,7 @@ fn round_trips_through_json() {
         markdown_table_lines: Some(true),
         markdown_heading_underline: Some(false),
         markdown_table_bleed: Some(false),
+        markdown_code_block_border: Some(false),
         markdown_line_numbers: Some(false),
         markdown_strict_breaks: Some(true),
         markdown_outline: Some(false),
@@ -1350,6 +1351,17 @@ fn markdown_line_switches_round_trip() {
     let saved = config.to_json();
     assert!(saved.contains(r#""tableLines": true"#), "{saved}");
     assert!(saved.contains(r#""headingUnderline": false"#), "{saved}");
+    assert_eq!(Config::parse(&saved), (config, Vec::new()));
+}
+
+/// `markdown.codeBlockBorder` 是布尔开关，默认开启，读写一致。
+#[test]
+fn markdown_code_block_border_round_trip() {
+    let (config, problems) = Config::parse(r#"{"markdown":{"codeBlockBorder":false}}"#);
+    assert!(problems.is_empty(), "{problems:?}");
+    assert_eq!(config.markdown_code_block_border, Some(false));
+    let saved = config.to_json();
+    assert!(saved.contains(r#""codeBlockBorder": false"#), "{saved}");
     assert_eq!(Config::parse(&saved), (config, Vec::new()));
 }
 

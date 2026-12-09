@@ -299,6 +299,7 @@ impl SettingsPage {
                         S::MarkdownTableLines,
                         S::MarkdownHeadingUnderline,
                         S::MarkdownTableBleed,
+                        S::MarkdownCodeBlockBorder,
                     ],
                 ),
                 group(
@@ -588,6 +589,7 @@ impl Setting {
             | S::MarkdownTableLines
             | S::MarkdownHeadingUnderline
             | S::MarkdownTableBleed
+            | S::MarkdownCodeBlockBorder
             | S::TextWidth
             | S::MarkdownLineNumbers
             | S::MarkdownStrictBreaks

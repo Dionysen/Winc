@@ -710,6 +710,8 @@ pub struct Cx<'a, 'f> {
     pub inline_code_radius: f32,
     /// 表格外框与表头顶角圆角（逻辑像素）。
     pub table_radius: f32,
+    /// 代码块是否描一道边框（颜色取 `colors.table_line`）。
+    pub code_block_border: bool,
     /// 表格是否画出列间竖线（完整网格）。
     pub table_lines: bool,
     /// 一、二级标题下方是否画一道横线。

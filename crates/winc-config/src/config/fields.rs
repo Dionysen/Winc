@@ -359,6 +359,7 @@ const MARKDOWN: &[Field] = &[
     bool_field!("tableLines", markdown_table_lines),
     bool_field!("headingUnderline", markdown_heading_underline),
     bool_field!("tableBleed", markdown_table_bleed),
+    bool_field!("codeBlockBorder", markdown_code_block_border),
     bool_field!("lineNumbers", markdown_line_numbers),
     bool_field!("strictLineBreaks", markdown_strict_breaks),
     bool_field!("outline", markdown_outline),
