@@ -306,6 +306,56 @@ const MARKDOWN: &[Field] = &[
         },
         write: |config| config.markdown_size.map(number),
     },
+    Field {
+        key: "lineHeight",
+        read: |config, value, name, problems| {
+            let label = t!("config-label-line-height");
+            config.markdown_line_height =
+                read_number(value, name, Config::LINE_HEIGHT_RANGE, label, problems)
+        },
+        write: |config| config.markdown_line_height.map(number),
+    },
+    Field {
+        key: "blockSpacing",
+        read: |config, value, name, problems| {
+            let label = t!("config-label-block-spacing");
+            config.markdown_block_spacing = read_number(
+                value,
+                name,
+                Config::MARKDOWN_BLOCK_SPACING_RANGE,
+                label,
+                problems,
+            )
+        },
+        write: |config| config.markdown_block_spacing.map(number),
+    },
+    Field {
+        key: "codeBlockRadius",
+        read: |config, value, name, problems| {
+            let label = t!("config-label-radius");
+            config.markdown_code_block_radius =
+                read_number(value, name, Config::MARKDOWN_RADIUS_RANGE, label, problems)
+        },
+        write: |config| config.markdown_code_block_radius.map(number),
+    },
+    Field {
+        key: "inlineCodeRadius",
+        read: |config, value, name, problems| {
+            let label = t!("config-label-radius");
+            config.markdown_inline_code_radius =
+                read_number(value, name, Config::MARKDOWN_RADIUS_RANGE, label, problems)
+        },
+        write: |config| config.markdown_inline_code_radius.map(number),
+    },
+    Field {
+        key: "tableRadius",
+        read: |config, value, name, problems| {
+            let label = t!("config-label-radius");
+            config.markdown_table_radius =
+                read_number(value, name, Config::MARKDOWN_RADIUS_RANGE, label, problems)
+        },
+        write: |config| config.markdown_table_radius.map(number),
+    },
     bool_field!("lineNumbers", markdown_line_numbers),
     bool_field!("strictLineBreaks", markdown_strict_breaks),
     bool_field!("outline", markdown_outline),
