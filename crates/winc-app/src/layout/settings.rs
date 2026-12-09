@@ -195,6 +195,16 @@ pub enum Setting {
     MarkdownFont,
     /// Markdown 预览正文的字号（`markdown.size`）。
     MarkdownSize,
+    /// Markdown 预览正文行高（`markdown.lineHeight`）。
+    MarkdownLineHeight,
+    /// Markdown 预览默认块间距（`markdown.blockSpacing`）。
+    MarkdownBlockSpacing,
+    /// 围栏代码块圆角（`markdown.codeBlockRadius`）。
+    MarkdownCodeBlockRadius,
+    /// 行内代码圆角（`markdown.inlineCodeRadius`）。
+    MarkdownInlineCodeRadius,
+    /// 表格外框圆角（`markdown.tableRadius`）。
+    MarkdownTableRadius,
     /// Markdown 预览显示行号（`markdown.lineNumbers`）。
     MarkdownLineNumbers,
     /// Markdown 预览中段落里的单个换行按空格连接（`markdown.strictLineBreaks`）。
@@ -530,6 +540,11 @@ impl Setting {
             S::SplitPreviewPosition => "markdown.splitPreviewPosition",
             S::MarkdownFont => "markdown.font",
             S::MarkdownSize => "markdown.size",
+            S::MarkdownLineHeight => "markdown.lineHeight",
+            S::MarkdownBlockSpacing => "markdown.blockSpacing",
+            S::MarkdownCodeBlockRadius => "markdown.codeBlockRadius",
+            S::MarkdownInlineCodeRadius => "markdown.inlineCodeRadius",
+            S::MarkdownTableRadius => "markdown.tableRadius",
             S::MarkdownLineNumbers => "markdown.lineNumbers",
             S::MarkdownStrictBreaks => "markdown.strictLineBreaks",
             S::MarkdownOutline => "markdown.outline",
@@ -705,6 +720,11 @@ impl Setting {
             Setting::SplitPreviewPosition => t!("settings-split-preview-position"),
             Setting::MarkdownFont => t!("settings-markdown-font"),
             Setting::MarkdownSize => t!("settings-markdown-size"),
+            Setting::MarkdownLineHeight => t!("settings-markdown-line-height"),
+            Setting::MarkdownBlockSpacing => t!("settings-markdown-block-spacing"),
+            Setting::MarkdownCodeBlockRadius => t!("settings-markdown-code-block-radius"),
+            Setting::MarkdownInlineCodeRadius => t!("settings-markdown-inline-code-radius"),
+            Setting::MarkdownTableRadius => t!("settings-markdown-table-radius"),
             Setting::MarkdownLineNumbers => t!("settings-markdown-line-numbers"),
             Setting::MarkdownStrictBreaks => t!("settings-markdown-strict-breaks"),
             Setting::MarkdownOutline => t!("settings-markdown-outline"),
@@ -893,6 +913,15 @@ impl Setting {
             Setting::SmoothCaret => Some(t!("settings-smooth-caret-desc")),
             Setting::TextWidth => Some(t!("settings-text-width-desc")),
             Setting::SplitPreviewPosition => Some(t!("settings-split-preview-position-desc")),
+            Setting::MarkdownLineHeight => Some(t!("settings-markdown-line-height-desc")),
+            Setting::MarkdownBlockSpacing => Some(t!("settings-markdown-block-spacing-desc")),
+            Setting::MarkdownCodeBlockRadius => {
+                Some(t!("settings-markdown-code-block-radius-desc"))
+            }
+            Setting::MarkdownInlineCodeRadius => {
+                Some(t!("settings-markdown-inline-code-radius-desc"))
+            }
+            Setting::MarkdownTableRadius => Some(t!("settings-markdown-table-radius-desc")),
             Setting::MarkdownLineNumbers => Some(t!("settings-markdown-line-numbers-desc")),
             Setting::MarkdownStrictBreaks => Some(t!("settings-markdown-strict-breaks-desc")),
             Setting::MarkdownOutline => Some(t!("settings-markdown-outline-desc")),

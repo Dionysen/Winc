@@ -40,6 +40,11 @@ fn step_weight(current: u16, up: bool, range: RangeInclusive<f32>) -> u16 {
 ///
 /// 不在档位上的值（默认的 20/13、配置中写的 1.55）移到该方向上最近的一档。
 fn step_line_height(current: f32, up: bool) -> f32 {
+    step_ratio(current, up, Config::LINE_HEIGHT_RANGE)
+}
+
+/// 把倍率 `current` 按 0.1 一档调大或调小，限制在 `range` 内。
+fn step_ratio(current: f32, up: bool, range: RangeInclusive<f32>) -> f32 {
     // 按档位序号计算，结果与直接写出的小数相同（1.6 而非 1.6000001）；序号的浮点误差在
     // 0.001 档以内时视为已在档位上。
     let index = current * LINE_HEIGHT_DIVISIONS;
@@ -48,7 +53,6 @@ fn step_line_height(current: f32, up: bool) -> f32 {
     } else {
         (index - 1e-3).ceil() - 1.0
     };
-    let range = Config::LINE_HEIGHT_RANGE;
     (next / LINE_HEIGHT_DIVISIONS).clamp(*range.start(), *range.end())
 }
 
@@ -101,6 +105,36 @@ impl App {
                 crate::app::preview::markdown::laid::body_size(self),
                 Config::EDITOR_SIZE_RANGE,
             ),
+            Setting::MarkdownLineHeight => (
+                self.config
+                    .markdown_line_height
+                    .unwrap_or(Config::MARKDOWN_LINE_HEIGHT),
+                Config::LINE_HEIGHT_RANGE,
+            ),
+            Setting::MarkdownBlockSpacing => (
+                self.config
+                    .markdown_block_spacing
+                    .unwrap_or(Config::MARKDOWN_BLOCK_SPACING),
+                Config::MARKDOWN_BLOCK_SPACING_RANGE,
+            ),
+            Setting::MarkdownCodeBlockRadius => (
+                self.config
+                    .markdown_code_block_radius
+                    .unwrap_or(Config::MARKDOWN_CODE_BLOCK_RADIUS),
+                Config::MARKDOWN_RADIUS_RANGE,
+            ),
+            Setting::MarkdownInlineCodeRadius => (
+                self.config
+                    .markdown_inline_code_radius
+                    .unwrap_or(Config::MARKDOWN_INLINE_CODE_RADIUS),
+                Config::MARKDOWN_RADIUS_RANGE,
+            ),
+            Setting::MarkdownTableRadius => (
+                self.config
+                    .markdown_table_radius
+                    .unwrap_or(Config::MARKDOWN_TABLE_RADIUS),
+                Config::MARKDOWN_RADIUS_RANGE,
+            ),
             Setting::TabWidth => (
                 self.config.tab_width.unwrap_or(self.editor.tab_width) as f32,
                 Config::TAB_WIDTH_RANGE,
@@ -117,7 +151,9 @@ impl App {
         };
 
         let text = match setting {
-            Setting::EditorLineHeight => line_height_text(value),
+            Setting::EditorLineHeight
+            | Setting::MarkdownLineHeight
+            | Setting::MarkdownBlockSpacing => line_height_text(value),
             _ => format!("{value:.0}"),
         };
         (text, value <= *range.start(), value >= *range.end())
@@ -181,6 +217,51 @@ impl App {
                 let next = step(body_size(self), up, Config::EDITOR_SIZE_RANGE);
                 self.config.markdown_size = (next != scaled_body_size(self)).then_some(next);
                 self.request_redraw();
+            }
+            Setting::MarkdownLineHeight => {
+                let current = self
+                    .config
+                    .markdown_line_height
+                    .unwrap_or(Config::MARKDOWN_LINE_HEIGHT);
+                let next = step_line_height(current, up);
+                self.config.markdown_line_height =
+                    (next != Config::MARKDOWN_LINE_HEIGHT).then_some(next);
+            }
+            Setting::MarkdownBlockSpacing => {
+                let current = self
+                    .config
+                    .markdown_block_spacing
+                    .unwrap_or(Config::MARKDOWN_BLOCK_SPACING);
+                let next = step_ratio(current, up, Config::MARKDOWN_BLOCK_SPACING_RANGE);
+                self.config.markdown_block_spacing =
+                    (next != Config::MARKDOWN_BLOCK_SPACING).then_some(next);
+            }
+            Setting::MarkdownCodeBlockRadius => {
+                let current = self
+                    .config
+                    .markdown_code_block_radius
+                    .unwrap_or(Config::MARKDOWN_CODE_BLOCK_RADIUS);
+                let next = step(current, up, Config::MARKDOWN_RADIUS_RANGE);
+                self.config.markdown_code_block_radius =
+                    (next != Config::MARKDOWN_CODE_BLOCK_RADIUS).then_some(next);
+            }
+            Setting::MarkdownInlineCodeRadius => {
+                let current = self
+                    .config
+                    .markdown_inline_code_radius
+                    .unwrap_or(Config::MARKDOWN_INLINE_CODE_RADIUS);
+                let next = step(current, up, Config::MARKDOWN_RADIUS_RANGE);
+                self.config.markdown_inline_code_radius =
+                    (next != Config::MARKDOWN_INLINE_CODE_RADIUS).then_some(next);
+            }
+            Setting::MarkdownTableRadius => {
+                let current = self
+                    .config
+                    .markdown_table_radius
+                    .unwrap_or(Config::MARKDOWN_TABLE_RADIUS);
+                let next = step(current, up, Config::MARKDOWN_RADIUS_RANGE);
+                self.config.markdown_table_radius =
+                    (next != Config::MARKDOWN_TABLE_RADIUS).then_some(next);
             }
             Setting::TabWidth => {
                 let current = self.config.tab_width.unwrap_or(self.editor.tab_width);

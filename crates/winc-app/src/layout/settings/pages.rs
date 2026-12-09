@@ -289,6 +289,16 @@ impl SettingsPage {
                     vec![S::MarkdownFont, S::MarkdownSize],
                 ),
                 group(
+                    t!("settings-group-appearance"),
+                    vec![
+                        S::MarkdownLineHeight,
+                        S::MarkdownBlockSpacing,
+                        S::MarkdownCodeBlockRadius,
+                        S::MarkdownInlineCodeRadius,
+                        S::MarkdownTableRadius,
+                    ],
+                ),
+                group(
                     t!("settings-group-preview"),
                     vec![
                         S::TextWidth,
@@ -567,6 +577,11 @@ impl Setting {
             S::AutoReveal => SettingsPage::Files,
             S::MarkdownFont
             | S::MarkdownSize
+            | S::MarkdownLineHeight
+            | S::MarkdownBlockSpacing
+            | S::MarkdownCodeBlockRadius
+            | S::MarkdownInlineCodeRadius
+            | S::MarkdownTableRadius
             | S::TextWidth
             | S::MarkdownLineNumbers
             | S::MarkdownStrictBreaks

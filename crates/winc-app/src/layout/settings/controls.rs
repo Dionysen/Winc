@@ -56,6 +56,11 @@ impl Setting {
             | Setting::TerminalSize
             | Setting::TerminalFontWeight
             | Setting::MarkdownSize
+            | Setting::MarkdownLineHeight
+            | Setting::MarkdownBlockSpacing
+            | Setting::MarkdownCodeBlockRadius
+            | Setting::MarkdownInlineCodeRadius
+            | Setting::MarkdownTableRadius
             | Setting::TabWidth
             | Setting::GitScanDepth
             | Setting::AiTimeout => SettingControl::Stepper,
