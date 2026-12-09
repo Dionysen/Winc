@@ -199,6 +199,25 @@ pub struct Config {
     ///
     /// 可用范围见 [`Config::EDITOR_SIZE_RANGE`]。
     pub markdown_size: Option<f32>,
+    /// Markdown 预览正文行高与字号之比；未设置时为 1.5。
+    ///
+    /// 作用于段落、列表项正文和表格单元格；标题行高不跟。可用范围见
+    /// [`Config::LINE_HEIGHT_RANGE`]。
+    pub markdown_line_height: Option<f32>,
+    /// Markdown 预览默认块下边距与正文字号之比；未设置时为 1.0。
+    ///
+    /// 只乘 `margins` 中普通块的下边距；标题、分隔线、脚注和列表紧凑间距不变。可用范围见
+    /// [`Config::MARKDOWN_BLOCK_SPACING_RANGE`]。
+    pub markdown_block_spacing: Option<f32>,
+    /// 围栏代码块底色圆角（逻辑像素）；未设置时为 6。可用范围见
+    /// [`Config::MARKDOWN_RADIUS_RANGE`]。
+    pub markdown_code_block_radius: Option<f32>,
+    /// 行内代码底色圆角（逻辑像素）；未设置时为 4。可用范围见
+    /// [`Config::MARKDOWN_RADIUS_RANGE`]。
+    pub markdown_inline_code_radius: Option<f32>,
+    /// 表格外框与表头顶角圆角（逻辑像素）；未设置时为 6。可用范围见
+    /// [`Config::MARKDOWN_RADIUS_RANGE`]。
+    pub markdown_table_radius: Option<f32>,
     /// Markdown 预览是否显示行号，默认为是：可编辑的预览在左侧写原文行号，其余预览在代码块中
     /// 写从 1 起的行号。
     pub markdown_line_numbers: Option<bool>,
@@ -990,8 +1009,22 @@ impl Config {
     ///
     /// 下限 1.2：汉字字形接近占满字身，1 倍时上下两行的汉字相接（macOS 上 12 号字实测），1.2 倍时
     /// 留出约 0.2 个字号的间隙。上限 2 即双倍行距，取自调参：一屏的行数已降到默认的约 77%。
-    /// 超出范围的值在读入时忽略并报告。
+    /// 超出范围的值在读入时忽略并报告。Markdown 预览正文行高共用此范围。
     pub const LINE_HEIGHT_RANGE: std::ops::RangeInclusive<f32> = 1.2..=2.0;
+    /// Markdown 预览默认块间距倍率的合法范围；超出的值在读入时忽略并报告。
+    pub const MARKDOWN_BLOCK_SPACING_RANGE: std::ops::RangeInclusive<f32> = 0.0..=3.0;
+    /// Markdown 预览圆角（逻辑像素）的合法范围；超出的值在读入时忽略并报告。
+    pub const MARKDOWN_RADIUS_RANGE: std::ops::RangeInclusive<f32> = 0.0..=32.0;
+    /// Markdown 预览正文行高与字号之比的默认值。
+    pub const MARKDOWN_LINE_HEIGHT: f32 = 1.5;
+    /// Markdown 预览默认块间距倍率的默认值。
+    pub const MARKDOWN_BLOCK_SPACING: f32 = 1.0;
+    /// 围栏代码块底色圆角的默认值（逻辑像素）。
+    pub const MARKDOWN_CODE_BLOCK_RADIUS: f32 = 6.0;
+    /// 行内代码底色圆角的默认值（逻辑像素）。
+    pub const MARKDOWN_INLINE_CODE_RADIUS: f32 = 4.0;
+    /// 表格外框圆角的默认值（逻辑像素）。
+    pub const MARKDOWN_TABLE_RADIUS: f32 = 6.0;
     /// 界面字号的合法范围（点）。
     ///
     /// 超出范围的值在读入时忽略并报告；上下限取自调参。
