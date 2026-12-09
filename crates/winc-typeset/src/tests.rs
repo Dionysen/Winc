@@ -272,6 +272,79 @@ fn code_blocks_keep_their_text_and_are_highlighted() {
 }
 
 #[test]
+fn style_settings_change_code_and_inline_radii() {
+    let mut renderer = Renderer::offscreen(800.0, 600.0, 1.0, Color::hex(0xffffff)).unwrap();
+    let images = HashMap::new();
+    let laid = lay_in(&mut renderer, "`x`\n\n```\ny\n```\n", 600.0, &images, (0.0, 0.0));
+    let default_inline = laid[0].0.items.iter().find_map(|item| match item {
+        Item::Fill { radius, .. } if *radius > 0.0 => Some(*radius),
+        _ => None,
+    });
+    let default_code = laid[1].0.items.iter().find_map(|item| match item {
+        Item::Fill { radius, .. } if *radius > 0.0 => Some(*radius),
+        _ => None,
+    });
+    assert_eq!(default_inline, Some(INLINE_CODE_RADIUS));
+    assert_eq!(default_code, Some(CODE_BLOCK_RADIUS));
+
+    let parsed = winc_preview::markdown::parse("`x`\n\n```\ny\n```\n");
+    let toggled = HashSet::new();
+    let mut memo = Memo::default();
+    let mut radii = Vec::new();
+    renderer.draw(|frame| {
+        let accent = Color::hex(0x3574f0);
+        let mut cx = Cx {
+            frame,
+            base: 16.0,
+            prose: FontKind::Ui,
+            token: &|_| TOKEN,
+            surface: Color::hex(0xffffff),
+            accent,
+            colors: Colors::new(TEXT, Color::hex(0x808080), accent, false),
+            dark: false,
+            images: &images,
+            image_path: &|_| None,
+            wanted: Vec::new(),
+            memo: &mut memo,
+            toggled: &toggled,
+            text: String::new(),
+            chars: 0,
+            raw: None,
+            cell: None,
+            preedit: false,
+            line_numbers: false,
+            tall: f32::INFINITY,
+            repeat: 0,
+            toggles: HashMap::new(),
+            bleed: (0.0, 0.0),
+            line_height: LINE_HEIGHT,
+            block_spacing: BLOCK_SPACING,
+            code_block_radius: 12.0,
+            inline_code_radius: 1.0,
+            table_radius: TABLE_RADIUS,
+        };
+        let env = Env {
+            color: TEXT,
+            depth: 0,
+        };
+        for block in &parsed.blocks {
+            let mut out = Out::default();
+            cx.block(block, 0.0, 0.0, 600.0, env, &mut out);
+            radii.push(
+                out.items
+                    .iter()
+                    .find_map(|item| match item {
+                        Item::Fill { radius, .. } if *radius > 0.0 => Some(*radius),
+                        _ => None,
+                    })
+                    .unwrap_or(0.0),
+            );
+        }
+    });
+    assert_eq!(radii, [1.0, 12.0]);
+}
+
+#[test]
 fn the_code_of_a_fenced_block_is_the_text_between_its_fences() {
     assert_eq!(
         fenced_code("```rust\nfn a() {}\n\nfn b() {}\n```"),

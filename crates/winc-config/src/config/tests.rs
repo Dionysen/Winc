@@ -1295,6 +1295,47 @@ fn split_preview_position_defaults_to_right_and_round_trips() {
     assert!(problems[0].contains("markdown.splitPreviewPosition"));
 }
 
+/// `markdown` 外观样式：行距、块间距与圆角读写并拒绝越界值。
+#[test]
+fn markdown_style_settings_round_trip_and_reject_out_of_range() {
+    let (config, problems) = Config::parse(
+        r#"{
+            "markdown": {
+                "lineHeight": 1.7,
+                "blockSpacing": 1.25,
+                "codeBlockRadius": 8,
+                "inlineCodeRadius": 3,
+                "tableRadius": 10
+            }
+        }"#,
+    );
+    assert!(problems.is_empty(), "{problems:?}");
+    assert_eq!(config.markdown_line_height, Some(1.7));
+    assert_eq!(config.markdown_block_spacing, Some(1.25));
+    assert_eq!(config.markdown_code_block_radius, Some(8.0));
+    assert_eq!(config.markdown_inline_code_radius, Some(3.0));
+    assert_eq!(config.markdown_table_radius, Some(10.0));
+    assert_eq!(Config::parse(&config.to_json()).0, config);
+
+    let (invalid, problems) = Config::parse(
+        r#"{
+            "markdown": {
+                "lineHeight": 0.5,
+                "blockSpacing": 9,
+                "codeBlockRadius": -1,
+                "inlineCodeRadius": 100,
+                "tableRadius": "圆"
+            }
+        }"#,
+    );
+    assert_eq!(invalid.markdown_line_height, None);
+    assert_eq!(invalid.markdown_block_spacing, None);
+    assert_eq!(invalid.markdown_code_block_radius, None);
+    assert_eq!(invalid.markdown_inline_code_radius, None);
+    assert_eq!(invalid.markdown_table_radius, None);
+    assert_eq!(problems.len(), 5, "{problems:?}");
+}
+
 /// `editor.bracketPairGuides` 和 `editor.bracketPairGuidesHorizontal` 读三个取值。
 #[test]
 fn bracket_guides_read_their_values() {
