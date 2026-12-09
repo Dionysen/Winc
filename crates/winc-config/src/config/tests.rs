@@ -588,6 +588,8 @@ fn round_trips_through_json() {
         markdown_code_block_radius: Some(8.0),
         markdown_inline_code_radius: Some(3.0),
         markdown_table_radius: Some(10.0),
+        markdown_table_lines: Some(true),
+        markdown_heading_underline: Some(false),
         markdown_line_numbers: Some(false),
         markdown_strict_breaks: Some(true),
         markdown_outline: Some(false),
@@ -1334,6 +1336,21 @@ fn markdown_style_settings_round_trip_and_reject_out_of_range() {
     assert_eq!(invalid.markdown_inline_code_radius, None);
     assert_eq!(invalid.markdown_table_radius, None);
     assert_eq!(problems.len(), 5, "{problems:?}");
+}
+
+/// `markdown.tableLines` 与 `markdown.headingUnderline` 是布尔开关，读写一致。
+#[test]
+fn markdown_line_switches_round_trip() {
+    let (config, problems) = Config::parse(
+        r#"{"markdown":{"tableLines":true,"headingUnderline":false}}"#,
+    );
+    assert!(problems.is_empty(), "{problems:?}");
+    assert_eq!(config.markdown_table_lines, Some(true));
+    assert_eq!(config.markdown_heading_underline, Some(false));
+    let saved = config.to_json();
+    assert!(saved.contains(r#""tableLines": true"#), "{saved}");
+    assert!(saved.contains(r#""headingUnderline": false"#), "{saved}");
+    assert_eq!(Config::parse(&saved), (config, Vec::new()));
 }
 
 /// `editor.bracketPairGuides` 和 `editor.bracketPairGuidesHorizontal` 读三个取值。

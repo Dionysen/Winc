@@ -97,6 +97,8 @@ pub(super) fn with_cx<R>(
         ] {
             v.to_bits().hash(h);
         }
+        key.table_lines.hash(h);
+        key.heading_underline.hash(h);
         for c in [key.text, key.background] {
             [c.r, c.g, c.b, c.a].map(f32::to_bits).hash(h);
         }
@@ -139,6 +141,8 @@ pub(super) fn with_cx<R>(
         code_block_radius: key.code_block_radius,
         inline_code_radius: key.inline_code_radius,
         table_radius: key.table_radius,
+        table_lines: key.table_lines,
+        heading_underline: key.heading_underline,
     };
     let env = Env {
         color: cx.colors.text,

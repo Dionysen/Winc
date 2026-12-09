@@ -182,6 +182,10 @@ pub(crate) struct Key {
     pub(crate) inline_code_radius: f32,
     /// 表格外框圆角（逻辑像素）。
     pub(crate) table_radius: f32,
+    /// 表格是否画出列间竖线（见 `Cx::table_lines`）。
+    pub(crate) table_lines: bool,
+    /// 一、二级标题下方是否画一道横线（见 `Cx::heading_underline`）。
+    pub(crate) heading_underline: bool,
 }
 
 /// 重排之前各顶层块的排版和绘制位置，重排后据此计算过渡动画（见 `BlockMotion`）。

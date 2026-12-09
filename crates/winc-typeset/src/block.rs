@@ -32,7 +32,7 @@ impl Cx<'_, '_> {
         };
         out.anchors.push((slug(&inline.text), y));
         let mut flow = self.flow(inline, x, y, width, para, &mut out.items);
-        if level <= 2 {
+        if level <= 2 && self.heading_underline {
             let line_y = y + flow.height + size * 0.3;
             out.items.push(Item::Fill {
                 rect: Rect::new(x, line_y, width, 1.0),
