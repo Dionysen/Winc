@@ -59,6 +59,7 @@ impl App {
             Setting::MarkdownHeadingUnderline => {
                 self.config.markdown_heading_underline != Some(false)
             }
+            Setting::MarkdownTableBleed => self.markdown_table_bleed_on(),
             Setting::MarkdownLineNumbers => self.config.markdown_line_numbers != Some(false),
             Setting::MarkdownStrictBreaks => self.config.markdown_strict_breaks == Some(true),
             Setting::MarkdownOutline => self.config.markdown_outline != Some(false),
@@ -194,9 +195,8 @@ impl App {
             Setting::PreviewOnClick => self.config.preview_on_click = Some(on),
             Setting::RemoteImages => self.config.markdown_remote_images = Some(on),
             Setting::MarkdownTableLines => self.config.markdown_table_lines = Some(on),
-            Setting::MarkdownHeadingUnderline => {
-                self.config.markdown_heading_underline = Some(on)
-            }
+            Setting::MarkdownHeadingUnderline => self.config.markdown_heading_underline = Some(on),
+            Setting::MarkdownTableBleed => self.config.markdown_table_bleed = Some(on),
             Setting::MarkdownLineNumbers => self.config.markdown_line_numbers = Some(on),
             Setting::MarkdownStrictBreaks => self.config.markdown_strict_breaks = Some(on),
             Setting::MarkdownOutline => self.config.markdown_outline = Some(on),
@@ -336,7 +336,9 @@ impl App {
         // 排版的样式参与排版结果，改了要重排。
         if matches!(
             setting,
-            Setting::MarkdownTableLines | Setting::MarkdownHeadingUnderline
+            Setting::MarkdownTableLines
+                | Setting::MarkdownHeadingUnderline
+                | Setting::MarkdownTableBleed
         ) {
             self.relayout();
         }

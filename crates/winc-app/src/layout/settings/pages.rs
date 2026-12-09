@@ -298,6 +298,7 @@ impl SettingsPage {
                         S::MarkdownTableRadius,
                         S::MarkdownTableLines,
                         S::MarkdownHeadingUnderline,
+                        S::MarkdownTableBleed,
                     ],
                 ),
                 group(
@@ -586,6 +587,7 @@ impl Setting {
             | S::MarkdownTableRadius
             | S::MarkdownTableLines
             | S::MarkdownHeadingUnderline
+            | S::MarkdownTableBleed
             | S::TextWidth
             | S::MarkdownLineNumbers
             | S::MarkdownStrictBreaks

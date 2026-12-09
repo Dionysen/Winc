@@ -110,6 +110,7 @@ impl Setting {
             | Setting::RemoteImages
             | Setting::MarkdownTableLines
             | Setting::MarkdownHeadingUnderline
+            | Setting::MarkdownTableBleed
             | Setting::MarkdownLineNumbers
             | Setting::MarkdownStrictBreaks
             | Setting::MarkdownOutline
