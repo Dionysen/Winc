@@ -683,7 +683,7 @@ impl Cx<'_, '_> {
                 let fill = Item::Fill {
                     rect,
                     color: self.colors.code_inline,
-                    radius: 4.0,
+                    radius: self.inline_code_radius,
                 };
                 out.insert(group, fill);
             }

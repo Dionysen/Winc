@@ -115,8 +115,16 @@ impl Scroller {
     }
 }
 
-/// 表格外框的圆角半径（逻辑像素），与代码块的圆角相近。
-const TABLE_RADIUS: f32 = 6.0;
+/// 表格外框圆角的默认值（逻辑像素），与代码块默认圆角相近；实际取值见 [`Cx::table_radius`]。
+pub const TABLE_RADIUS: f32 = 6.0;
+/// 正文行高倍率的默认值。
+pub const LINE_HEIGHT: f32 = 1.5;
+/// 默认块间距倍率的默认值。
+pub const BLOCK_SPACING: f32 = 1.0;
+/// 围栏代码块圆角的默认值（逻辑像素）。
+pub const CODE_BLOCK_RADIUS: f32 = 6.0;
+/// 行内代码圆角的默认值（逻辑像素）。
+pub const INLINE_CODE_RADIUS: f32 = 4.0;
 
 /// 返回沿 `rect` 内侧描一圈、圆角半径为 `radius` 的外框的线段和圆弧：线宽 1 时恰好落在 `rect` 的
 /// 最外一圈像素上。
@@ -692,6 +700,16 @@ pub struct Cx<'a, 'f> {
     ///
     /// 留白计入列宽分配及横向滚动的显示区域。左侧只用于不缩进的表格。
     pub bleed: (f32, f32),
+    /// 正文行高与字号之比（段落、列表项正文、表格单元格）；标题另有固定倍率。
+    pub line_height: f32,
+    /// 默认块下边距与正文字号之比；标题、分隔线等边距不跟。
+    pub block_spacing: f32,
+    /// 围栏代码块底色圆角（逻辑像素）。
+    pub code_block_radius: f32,
+    /// 行内代码底色圆角（逻辑像素）。
+    pub inline_code_radius: f32,
+    /// 表格外框与表头顶角圆角（逻辑像素）。
+    pub table_radius: f32,
 }
 
 /// 解析之后的改动：解析结果中的原文位置换算为当前文字中的位置（字节偏移）。
@@ -964,7 +982,8 @@ impl Cx<'_, '_> {
         let mut first_baseline = None;
         let mut below: Option<f32> = None;
         for block in blocks {
-            let (margin_top, margin_bottom) = margins(block, self.base, env.depth > 0);
+            let (margin_top, margin_bottom) =
+                margins(block, self.base, env.depth > 0, self.block_spacing);
             if let Some(below) = below {
                 top += below.max(margin_top);
             }
@@ -1131,7 +1150,7 @@ impl Cx<'_, '_> {
         let size = self.base;
         let baseline = baseline.unwrap_or_else(|| {
             let m = self.frame.metrics(Font::new(self.prose, size));
-            y + (size * 1.5 - m.ascent - m.descent) / 2.0 + m.ascent
+            y + (size * self.line_height - m.ascent - m.descent) / 2.0 + m.ascent
         });
         let w = self.frame.measure(Font::new(self.prose, size), marker);
         out.push(Item::Text {
@@ -1249,7 +1268,7 @@ impl Cx<'_, '_> {
             }
             // 空的一项也占一行。
             top += flow.height.max(if item.blocks.is_empty() {
-                base * 1.5
+                base * self.line_height
             } else {
                 0.0
             });
@@ -1271,7 +1290,7 @@ impl Cx<'_, '_> {
         let row = Row {
             room: width.max(size),
             size,
-            line_h: (size * 1.5).round(),
+            line_h: (size * self.line_height).round(),
             ascent: m.ascent,
             descent: m.descent,
         };
@@ -1310,7 +1329,7 @@ fn rule_height(base: f32) -> f32 {
 /// 块上下的外边距（逻辑像素）。
 ///
 /// `tight` 为真时在列表项里：段落之间不额外留空，嵌套的列表之前只留出列表项之间的间距。
-pub fn margins(block: &Block, base: f32, tight: bool) -> (f32, f32) {
+pub fn margins(block: &Block, base: f32, tight: bool, block_spacing: f32) -> (f32, f32) {
     match block {
         // 项里的文字之后接嵌套的列表时，间距与相邻两项之间相同（见 [`LIST_GAP`]）。
         Block::List(..) if tight => (base * LIST_GAP, 0.0),
@@ -1318,7 +1337,7 @@ pub fn margins(block: &Block, base: f32, tight: bool) -> (f32, f32) {
         Block::Heading(..) => (base * 1.5, base),
         Block::Rule(_) => (base * 1.5, base * 1.5),
         Block::Footnote(..) => (0.0, base * 0.5),
-        _ => (0.0, base),
+        _ => (0.0, base * block_spacing),
     }
 }
 

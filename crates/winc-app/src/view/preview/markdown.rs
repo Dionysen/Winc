@@ -190,6 +190,26 @@ pub(in crate::view) fn draw(app: &mut App, frame: &mut Frame<'_>, area: Rect) {
         numbers: app.markdown_line_numbers_on() && !app.markdown_live(),
         tall: (area.h * TALL_SHARE).round().max(TALL_MIN),
         bleed,
+        line_height: app
+            .config
+            .markdown_line_height
+            .unwrap_or(winc_config::Config::MARKDOWN_LINE_HEIGHT),
+        block_spacing: app
+            .config
+            .markdown_block_spacing
+            .unwrap_or(winc_config::Config::MARKDOWN_BLOCK_SPACING),
+        code_block_radius: app
+            .config
+            .markdown_code_block_radius
+            .unwrap_or(winc_config::Config::MARKDOWN_CODE_BLOCK_RADIUS),
+        inline_code_radius: app
+            .config
+            .markdown_inline_code_radius
+            .unwrap_or(winc_config::Config::MARKDOWN_INLINE_CODE_RADIUS),
+        table_radius: app
+            .config
+            .markdown_table_radius
+            .unwrap_or(winc_config::Config::MARKDOWN_TABLE_RADIUS),
     };
     let source = app.preview.markdown.parse_serial;
     let live = app.live_editing().then(|| app.live_leaf()).flatten();

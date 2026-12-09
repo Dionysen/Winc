@@ -202,7 +202,7 @@ impl Cx<'_, '_> {
             size: self.base,
             bold: false,
             color: env.color,
-            line: 1.5,
+            line: self.line_height,
             align: Align::None,
         }
     }

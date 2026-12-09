@@ -32,11 +32,13 @@ impl Cx<'_, '_> {
                 first_baseline: None,
             };
         }
+        let line = self.line_height;
+        let radius = self.table_radius;
         let para = |header: bool, col: usize| Para {
             size: base,
             bold: header,
             color: env.color,
-            line: 1.5,
+            line,
             align: aligns.get(col).copied().unwrap_or(Align::None),
         };
         let live = self.caret_cell();
@@ -47,7 +49,7 @@ impl Cx<'_, '_> {
             Row {
                 room: room.max(mono),
                 size: mono,
-                line_h: (base * 1.5).round(),
+                line_h: (base * line).round(),
                 ascent: m.ascent,
                 descent: m.descent,
             }
@@ -111,7 +113,7 @@ impl Cx<'_, '_> {
                 }
                 cell_x += w;
             }
-            let row_h = row_h.max(base * 1.5) + pad_y * 2.0;
+            let row_h = row_h.max(base * line) + pad_y * 2.0;
             // 表头铺底色（上方两角与外框同为圆角），与正文各行区分；正文各行之间只有横线。
             if head && r == 0 {
                 out.insert(
@@ -119,7 +121,7 @@ impl Cx<'_, '_> {
                     Item::Corners {
                         rect: Rect::new(x, top, total, row_h),
                         color: self.colors.table_head,
-                        radii: [TABLE_RADIUS, TABLE_RADIUS, 0.0, 0.0],
+                        radii: [radius, radius, 0.0, 0.0],
                     },
                 );
             }
@@ -135,7 +137,7 @@ impl Cx<'_, '_> {
             });
         }
         out.push(Item::path(
-            rounded_frame(Rect::new(x, y, total, top - y + 1.0), TABLE_RADIUS),
+            rounded_frame(Rect::new(x, y, total, top - y + 1.0), radius),
             1.0,
             self.colors.table_frame,
         ));

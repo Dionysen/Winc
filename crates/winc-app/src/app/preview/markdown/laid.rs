@@ -172,6 +172,16 @@ pub(crate) struct Key {
     /// 比正文宽的表格可以占用的两侧留白（逻辑像素，见 `Cx::bleed`）。
     /// 计入表格可用宽度，影响列宽和单元格的折行。
     pub(crate) bleed: (f32, f32),
+    /// 正文行高与字号之比（见 `Cx::line_height`）。
+    pub(crate) line_height: f32,
+    /// 默认块间距倍率（见 `Cx::block_spacing`）。
+    pub(crate) block_spacing: f32,
+    /// 围栏代码块圆角（逻辑像素）。
+    pub(crate) code_block_radius: f32,
+    /// 行内代码圆角（逻辑像素）。
+    pub(crate) inline_code_radius: f32,
+    /// 表格外框圆角（逻辑像素）。
+    pub(crate) table_radius: f32,
 }
 
 /// 重排之前各顶层块的排版和绘制位置，重排后据此计算过渡动画（见 `BlockMotion`）。
@@ -520,7 +530,7 @@ pub(crate) fn lay_out(
                 stale[i] = true;
             }
             // 沿用的结果已经释放了要画的项，而这一块在需要保留的范围内：重新排版。
-            let (margin, _) = margins(block, key.base, false);
+            let (margin, _) = margins(block, key.base, false, key.block_spacing);
             let top = y + below.map_or(0.0, |below: f32| below.max(margin));
             let wanted = |laid: &LaidBlock| {
                 let needed = near
@@ -549,7 +559,7 @@ pub(crate) fn lay_out(
             };
             starts.push(chars);
             chars += laid.chars;
-            let (margin_top, margin_bottom) = margins(block, key.base, false);
+            let (margin_top, margin_bottom) = margins(block, key.base, false, key.block_spacing);
             if let Some(below) = below {
                 y += f32::max(below, margin_top);
             }
