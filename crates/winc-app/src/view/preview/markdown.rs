@@ -211,6 +211,7 @@ pub(in crate::view) fn draw(app: &mut App, frame: &mut Frame<'_>, area: Rect) {
             .config
             .markdown_table_radius
             .unwrap_or(winc_config::Config::MARKDOWN_TABLE_RADIUS),
+        code_block_border: app.markdown_code_block_border_on(),
         table_lines: app.markdown_table_lines_on(),
         heading_underline: app.markdown_heading_underline_on(),
     };

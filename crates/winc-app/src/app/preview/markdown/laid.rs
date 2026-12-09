@@ -182,6 +182,8 @@ pub(crate) struct Key {
     pub(crate) inline_code_radius: f32,
     /// 表格外框圆角（逻辑像素）。
     pub(crate) table_radius: f32,
+    /// 代码块是否描一道边框（见 `Cx::code_block_border`）。
+    pub(crate) code_block_border: bool,
     /// 表格是否画出列间竖线（见 `Cx::table_lines`）。
     pub(crate) table_lines: bool,
     /// 一、二级标题下方是否画一道横线（见 `Cx::heading_underline`）。

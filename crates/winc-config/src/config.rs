@@ -224,6 +224,8 @@ pub struct Config {
     pub markdown_heading_underline: Option<bool>,
     /// 表格内容较宽时是否可以占用正文两侧的留白，默认为是；为否时最宽为一栏，更宽时横向滚动。
     pub markdown_table_bleed: Option<bool>,
+    /// 代码块（含编辑时显示原文的代码框）是否描一道边框，默认为是。
+    pub markdown_code_block_border: Option<bool>,
     /// Markdown 预览是否显示行号，默认为是：可编辑的预览在左侧写原文行号，其余预览在代码块中
     /// 写从 1 起的行号。
     pub markdown_line_numbers: Option<bool>,

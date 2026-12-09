@@ -211,6 +211,8 @@ pub enum Setting {
     MarkdownHeadingUnderline,
     /// 表格可占用两侧留白而变宽（`markdown.tableBleed`）。
     MarkdownTableBleed,
+    /// 代码块描一道边框（`markdown.codeBlockBorder`）。
+    MarkdownCodeBlockBorder,
     /// Markdown 预览显示行号（`markdown.lineNumbers`）。
     MarkdownLineNumbers,
     /// Markdown 预览中段落里的单个换行按空格连接（`markdown.strictLineBreaks`）。
@@ -554,6 +556,7 @@ impl Setting {
             S::MarkdownTableLines => "markdown.tableLines",
             S::MarkdownHeadingUnderline => "markdown.headingUnderline",
             S::MarkdownTableBleed => "markdown.tableBleed",
+            S::MarkdownCodeBlockBorder => "markdown.codeBlockBorder",
             S::MarkdownLineNumbers => "markdown.lineNumbers",
             S::MarkdownStrictBreaks => "markdown.strictLineBreaks",
             S::MarkdownOutline => "markdown.outline",
@@ -737,6 +740,7 @@ impl Setting {
             Setting::MarkdownTableLines => t!("settings-markdown-table-lines"),
             Setting::MarkdownHeadingUnderline => t!("settings-markdown-heading-underline"),
             Setting::MarkdownTableBleed => t!("settings-markdown-table-bleed"),
+            Setting::MarkdownCodeBlockBorder => t!("settings-markdown-code-block-border"),
             Setting::MarkdownLineNumbers => t!("settings-markdown-line-numbers"),
             Setting::MarkdownStrictBreaks => t!("settings-markdown-strict-breaks"),
             Setting::MarkdownOutline => t!("settings-markdown-outline"),
@@ -939,6 +943,9 @@ impl Setting {
                 Some(t!("settings-markdown-heading-underline-desc"))
             }
             Setting::MarkdownTableBleed => Some(t!("settings-markdown-table-bleed-desc")),
+            Setting::MarkdownCodeBlockBorder => {
+                Some(t!("settings-markdown-code-block-border-desc"))
+            }
             Setting::MarkdownLineNumbers => Some(t!("settings-markdown-line-numbers-desc")),
             Setting::MarkdownStrictBreaks => Some(t!("settings-markdown-strict-breaks-desc")),
             Setting::MarkdownOutline => Some(t!("settings-markdown-outline-desc")),

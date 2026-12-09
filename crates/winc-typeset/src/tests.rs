@@ -16,7 +16,7 @@ fn lay(markdown: &str, width: f32) -> Vec<(Out, f32)> {
 /// 同 [`lay`]，图片按网址在 `images` 中查找。
 fn lay_with(markdown: &str, width: f32, images: &HashMap<PathBuf, ImageSlot>) -> Vec<(Out, f32)> {
     let mut renderer = Renderer::offscreen(800.0, 600.0, 1.0, Color::hex(0xffffff)).unwrap();
-    lay_in(&mut renderer, markdown, width, images, (0.0, 0.0))
+    lay_in(&mut renderer, markdown, width, images, (0.0, 0.0), &|_| {})
 }
 
 /// 同 [`lay_with`]，用 `renderer` 的字体排版。
@@ -26,6 +26,7 @@ fn lay_in(
     width: f32,
     images: &HashMap<PathBuf, ImageSlot>,
     bleed: (f32, f32),
+    tweak: &dyn Fn(&mut Cx<'_, '_>),
 ) -> Vec<(Out, f32)> {
     let parsed = winc_preview::markdown::parse(markdown);
     let toggled = HashSet::new();
@@ -62,9 +63,11 @@ fn lay_in(
             code_block_radius: CODE_BLOCK_RADIUS,
             inline_code_radius: INLINE_CODE_RADIUS,
             table_radius: TABLE_RADIUS,
+            code_block_border: true,
             table_lines: false,
             heading_underline: true,
         };
+        tweak(&mut cx);
         let env = Env {
             color: TEXT,
             depth: 0,
@@ -155,7 +158,14 @@ fn text_items_end_where_they_are_drawn() {
         ("他说<b>“OK</b>”，**中文**——*English*", 80.0),
         ("中文  \n——English", 600.0),
     ] {
-        let laid = lay_in(&mut renderer, markdown, width, &HashMap::new(), (0.0, 0.0));
+        let laid = lay_in(
+            &mut renderer,
+            markdown,
+            width,
+            &HashMap::new(),
+            (0.0, 0.0),
+            &|_| {},
+        );
         renderer.draw(|frame| {
             for item in &laid[0].0.items {
                 if let Item::Text {
@@ -190,7 +200,14 @@ fn punctuation_follows_the_whole_sentence_across_styles() {
         ("中文  \n——English", "——English"),
     ] {
         let mut renderer = Renderer::offscreen(800.0, 600.0, 1.0, Color::hex(0xffffff)).unwrap();
-        let laid = lay_in(&mut renderer, markdown, 600.0, &HashMap::new(), (0.0, 0.0));
+        let laid = lay_in(
+            &mut renderer,
+            markdown,
+            600.0,
+            &HashMap::new(),
+            (0.0, 0.0),
+            &|_| {},
+        );
         renderer.draw(|frame| {
             for item in &laid[0].0.items {
                 let Item::Text {
@@ -273,16 +290,27 @@ fn code_blocks_keep_their_text_and_are_highlighted() {
     assert!(texts(out).iter().any(|t| t.2 == TOKEN));
 }
 
-/// 代码块描一圈 1px 的边框，颜色与表格的内部分割线相同。
+/// 代码块描一圈 1px 的边框，颜色与表格的内部分割线相同；关掉开关后不再描。
 #[test]
-fn fenced_code_blocks_have_a_table_line_border() {
-    let laid = lay("```\nlet x = 1;\n```\n", 600.0);
-    let border = laid[0].0.items.iter().find_map(|item| match item {
-        Item::Path { width, color, .. } => Some((*width, *color)),
-        _ => None,
-    });
+fn code_block_border_follows_its_switch() {
     let colors = Colors::new(TEXT, Color::hex(0x808080), Color::hex(0x3574f0), false);
-    assert_eq!(border, Some((1.0, colors.table_line)));
+    let border = |on: bool| {
+        let mut renderer = Renderer::offscreen(800.0, 600.0, 1.0, Color::hex(0xffffff)).unwrap();
+        let laid = lay_in(
+            &mut renderer,
+            "```\nlet x = 1;\n```\n",
+            600.0,
+            &HashMap::new(),
+            (0.0, 0.0),
+            &|cx| cx.code_block_border = on,
+        );
+        laid[0].0.items.iter().find_map(|item| match item {
+            Item::Path { width, color, .. } => Some((*width, *color)),
+            _ => None,
+        })
+    };
+    assert_eq!(border(true), Some((1.0, colors.table_line)));
+    assert_eq!(border(false), None);
 }
 
 #[test]
@@ -295,6 +323,7 @@ fn style_settings_change_code_and_inline_radii() {
         600.0,
         &images,
         (0.0, 0.0),
+        &|_| {},
     );
     let default_inline = laid[0].0.items.iter().find_map(|item| match item {
         Item::Fill { radius, .. } if *radius > 0.0 => Some(*radius),
@@ -342,6 +371,7 @@ fn style_settings_change_code_and_inline_radii() {
             code_block_radius: 12.0,
             inline_code_radius: 1.0,
             table_radius: TABLE_RADIUS,
+            code_block_border: true,
             table_lines: false,
             heading_underline: true,
         };
@@ -409,6 +439,7 @@ fn line_switches_control_table_columns_and_heading_rules() {
                 code_block_radius: CODE_BLOCK_RADIUS,
                 inline_code_radius: INLINE_CODE_RADIUS,
                 table_radius: TABLE_RADIUS,
+                code_block_border: true,
                 table_lines,
                 heading_underline,
             };
@@ -706,7 +737,14 @@ fn split_text_ends_where_it_was_measured() {
     let text = "追踪（（tracing））：记录每次调用 🔍 追踪（（tracing））：记录";
     for markdown in [text.to_owned(), format!("```\n{text}\n```")] {
         let mut renderer = Renderer::offscreen(800.0, 600.0, 1.0, Color::hex(0xffffff)).unwrap();
-        let laid = lay_in(&mut renderer, &markdown, 150.0, &HashMap::new(), (0.0, 0.0));
+        let laid = lay_in(
+            &mut renderer,
+            &markdown,
+            150.0,
+            &HashMap::new(),
+            (0.0, 0.0),
+            &|_| {},
+        );
         let mut pieces = 0;
         renderer.draw(|frame| {
             for item in &laid[0].0.items {
