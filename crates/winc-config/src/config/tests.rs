@@ -1380,6 +1380,26 @@ fn markdown_front_vertical_round_trip() {
     assert_eq!(Config::parse(&saved), (config, Vec::new()));
 }
 
+/// `ui.windowMargin` 与 `ui.panelGap` 读 0–16 的逻辑像素，超出的值报告并忽略。
+#[test]
+fn island_spacing_round_trip() {
+    let (config, problems) = Config::parse(r#"{"ui":{"windowMargin":12,"panelGap":0}}"#);
+    assert!(problems.is_empty(), "{problems:?}");
+    assert_eq!(config.ui_window_margin, Some(12.0));
+    assert_eq!(config.ui_panel_gap, Some(0.0));
+    let saved = config.to_json();
+    assert!(saved.contains(r#""windowMargin": 12"#), "{saved}");
+    assert!(saved.contains(r#""panelGap": 0"#), "{saved}");
+    assert_eq!(Config::parse(&saved), (config, Vec::new()));
+    for bad in ["-1", "17"] {
+        let text = format!(r#"{{"ui":{{"windowMargin":{bad},"panelGap":{bad}}}}}"#);
+        let (config, problems) = Config::parse(&text);
+        assert_eq!(config.ui_window_margin, None, "{bad:?}");
+        assert_eq!(config.ui_panel_gap, None, "{bad:?}");
+        assert_eq!(problems.len(), 2, "{bad:?}: {problems:?}");
+    }
+}
+
 /// `markdown.ctrlWheelZoom` 是布尔开关，默认开启，读写一致。
 #[test]
 fn markdown_ctrl_wheel_zoom_round_trip() {
