@@ -520,3 +520,40 @@ fn the_window_margin_and_panel_gap_follow_their_settings() {
     assert_eq!(app.layout.editor.x, default_main);
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+/// 区块间距调到最小时，分隔条只有 1 像素宽，但它两侧各放宽 4 像素仍可拖动。
+#[test]
+fn a_narrow_panel_gap_is_still_easy_to_drag() {
+    use crate::app::Hover;
+    use winit::event::MouseButton;
+
+    let dir = sample_folder("island-grip");
+    let mut app = app_with(&dir.join("a.md"), true);
+    app.config.ui_panel_gap = Some(1.0);
+    app.relayout();
+    paint(&mut app);
+    let splitter = app.layout.splitter;
+    assert_eq!(splitter.w, 1.0);
+    let y = splitter.y + 40.0;
+    // 编辑区一侧的 4 像素都算分隔条；再往右就不是了。
+    for dx in [0.0, 1.0, 2.0, 3.0, 4.0] {
+        app.on_mouse_move(splitter.x + dx, y);
+        assert_eq!(app.pointer.hover, Hover::Splitter, "{dx}");
+    }
+    app.on_mouse_move(splitter.x + 5.0, y);
+    assert_ne!(app.pointer.hover, Hover::Splitter);
+
+    // 拖动仍然有效：往左拖变窄。
+    let start = app.panels.sidebar.width;
+    app.on_mouse_move(splitter.x + 2.0, y);
+    app.on_mouse_down(MouseButton::Left);
+    app.on_mouse_move(splitter.x - 40.0, y);
+    app.on_mouse_up(MouseButton::Left);
+    paint(&mut app);
+    assert!(
+        app.panels.sidebar.width < start,
+        "{}",
+        app.panels.sidebar.width
+    );
+    let _ = std::fs::remove_dir_all(&dir);
+}

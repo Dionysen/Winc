@@ -1038,8 +1038,9 @@ impl Config {
     pub const MARKDOWN_RADIUS_RANGE: std::ops::RangeInclusive<f32> = 0.0..=32.0;
     /// 窗口边距与卡片间距（逻辑像素）的合法范围；超出的值在读入时忽略并报告。
     ///
-    /// 上限 16：再宽时侧栏与编辑区被推得很远，一屏放不下多少内容。
-    pub const ISLAND_SPACING_RANGE: std::ops::RangeInclusive<f32> = 0.0..=16.0;
+    /// 下限 1：留白为 0 时卡片贴着窗口边缘、分隔条只剩一条线；上限 16：再宽时侧栏与编辑区被
+    /// 推得很远，一屏放不下多少内容。
+    pub const ISLAND_SPACING_RANGE: std::ops::RangeInclusive<f32> = 1.0..=16.0;
     /// Markdown 预览正文行高与字号之比的默认值。
     pub const MARKDOWN_LINE_HEIGHT: f32 = 1.5;
     /// Markdown 预览默认块间距倍率的默认值。

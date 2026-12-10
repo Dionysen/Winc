@@ -27,7 +27,7 @@ impl App {
 
         // 文件视图底部的大纲：按绘制时记下的位置找；分隔条由 `Target::Splitter` 处理。
         if self.layout.outline.contains(x, y) {
-            if self.panels.sidebar.visible && self.layout.splitter.contains(x, y) {
+            if self.panels.sidebar.visible && self.over_sidebar_splitter(x, y) {
                 return None;
             }
             return Some(hit(&self.hits.outline, x, y).map_or(Hover::None, Hover::Outline));
@@ -308,6 +308,25 @@ impl App {
         true
     }
 
+    /// (`x`, `y`) 是否落在侧栏分隔条的可拖动范围上（见 [`Layout::divider_grip`]）。
+    ///
+    /// 侧栏右侧的滚动条（文件树、搜索结果）贴着卡片边缘，分隔条放宽的部分不盖住它：间距很小时
+    /// 两者会重叠，这时按滚动条算。
+    pub(super) fn over_sidebar_splitter(&self, x: f32, y: f32) -> bool {
+        crate::layout::divider_grip(self.layout.splitter).contains(x, y)
+            && !self.over_sidebar_scrollbar(x, y)
+    }
+
+    /// (`x`, `y`) 是否在侧栏右侧的滚动条上：文件树、搜索结果列表的边缘各有一个。
+    fn over_sidebar_scrollbar(&self, x: f32, y: f32) -> bool {
+        let tree = self.layout.tree;
+        let on_tree = tree.contains(x, y) && x >= tree.right() - SCROLLBAR_HIT;
+        let results = self.panel_parts().results;
+        let on_results =
+            self.panel_shown() && results.contains(x, y) && x >= results.right() - SCROLLBAR_HIT;
+        on_tree || on_results
+    }
+
     /// (`x`, `y`) 是否在可以拖动的侧栏分隔条上。
     ///
     /// 写全名的那一行（文件树、改动列表、搜索结果）画在分隔条之上：在这一行的高度内按下作用于
@@ -315,7 +334,7 @@ impl App {
     /// 全名，分隔条照常可以拖动。
     pub(super) fn on_sidebar_splitter(&self, x: f32, y: f32) -> bool {
         self.panels.sidebar.visible
-            && self.layout.splitter.contains(x, y)
+            && self.over_sidebar_splitter(x, y)
             && !self.over_tree_overflow_row(y)
             && !self.over_commit_overflow_row(y)
             && !self.over_result_overflow_row(y)
@@ -370,7 +389,7 @@ impl App {
         }
 
         if self.layout.outline.contains(x, y) {
-            if self.panels.sidebar.visible && self.layout.splitter.contains(x, y) {
+            if self.panels.sidebar.visible && self.over_sidebar_splitter(x, y) {
                 return false;
             }
             self.click_outline(x, y);

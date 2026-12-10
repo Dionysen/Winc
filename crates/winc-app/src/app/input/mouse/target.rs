@@ -61,7 +61,7 @@ impl App {
     /// 和可点击的部分、详情中的文字，都不是时为面板本身；不在面板中时为 `None`。
     fn git_panel_target(&self, x: f32, y: f32) -> Option<Target> {
         use crate::app::git::panel::PanelHit;
-        if self.layout.git_divider.contains(x, y) {
+        if crate::layout::divider_grip(self.layout.git_divider).contains(x, y) {
             return Some(Target::GitPanel(PanelHit::Divider));
         }
         if !self.in_git_panel(x, y) {
@@ -97,10 +97,11 @@ impl App {
     /// 检查。
     pub(in crate::app) fn caption_controls(&self) -> Vec<cpui_render::Rect> {
         let l = &self.layout;
+        // 分隔条按放宽后的可拖动范围算：间距很小时那 1 像素的分隔条仍在顶栏之外。
         let mut client = vec![
             l.sidebar_button,
-            l.terminal_divider,
-            l.other_terminal_divider,
+            crate::layout::divider_grip(l.terminal_divider),
+            crate::layout::divider_grip(l.other_terminal_divider),
             l.split_divider,
             l.search,
             self.hits.project,
@@ -132,7 +133,7 @@ impl App {
             .flatten(),
         );
         if self.panels.sidebar.visible {
-            client.push(l.splitter);
+            client.push(crate::layout::divider_grip(l.splitter));
         }
         let top_bar_end = self.layout.top_bar_end;
         client.retain(|r| r.w > 0.0 && r.h > 0.0 && r.y < top_bar_end && r.bottom() > 0.0);
@@ -658,10 +659,10 @@ impl App {
             return Target::StatusMessage;
         }
         // 终端面板位于右侧时，其标签栏和分隔间距位于顶栏所在的行，需要先于「按下拖动窗口」判断。
-        if l.terminal_divider.contains(x, y) {
+        if crate::layout::divider_grip(l.terminal_divider).contains(x, y) {
             return Target::TerminalDivider(crate::app::terminal::Dock::Primary);
         }
-        if l.other_terminal_divider.contains(x, y) {
+        if crate::layout::divider_grip(l.other_terminal_divider).contains(x, y) {
             return Target::TerminalDivider(crate::app::terminal::Dock::Other);
         }
         if l.split_divider.contains(x, y) {
