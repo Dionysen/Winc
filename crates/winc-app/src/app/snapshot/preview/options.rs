@@ -282,7 +282,8 @@ fn a_long_document_keeps_layout_only_near_the_viewport() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
-/// front matter 的表格默认横向（各键为表头、各值为一行），打开「元数据竖排」后每行一对键、值。
+/// front matter 的表格默认横向（各键为表头行、各值为一行），打开「元数据竖排」后每行一对键、值，
+/// 键那一列按表头列绘制（见排版层的 `vertical_front_matter_keys_look_like_the_header`）。
 #[test]
 fn front_matter_table_can_be_laid_out_vertically() {
     let source = "---\ntitle: 标题\ndate: 2025\n---\n";
