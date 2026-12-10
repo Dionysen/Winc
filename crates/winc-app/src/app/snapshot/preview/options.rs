@@ -282,6 +282,19 @@ fn a_long_document_keeps_layout_only_near_the_viewport() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
+/// front matter 的表格默认横向（各键为表头、各值为一行），打开「元数据竖排」后每行一对键、值。
+#[test]
+fn front_matter_table_can_be_laid_out_vertically() {
+    let source = "---\ntitle: 标题\ndate: 2025\n---\n";
+    let (mut app, dir) = live_doc("md-front-vertical", source);
+    let shown = |app: &App| crate::app::preview::markdown::laid::full_text(app).unwrap();
+    assert_eq!(shown(&app), "title\ndate\n标题\n2025\n");
+    app.config.markdown_front_vertical = Some(true);
+    settle(&mut app);
+    assert_eq!(shown(&app), "title\n标题\ndate\n2025\n");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 /// 启动时恢复的标签和命令行打开的文件按记下的显示方式打开。
 #[test]
 fn files_opened_at_launch_use_the_remembered_mode() {

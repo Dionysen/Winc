@@ -1391,6 +1391,17 @@ fn markdown_code_block_border_round_trip() {
     assert_eq!(Config::parse(&saved), (config, Vec::new()));
 }
 
+/// `markdown.frontVertical` 是布尔开关，默认关闭，读写一致。
+#[test]
+fn markdown_front_vertical_round_trip() {
+    let (config, problems) = Config::parse(r#"{"markdown":{"frontVertical":true}}"#);
+    assert!(problems.is_empty(), "{problems:?}");
+    assert_eq!(config.markdown_front_vertical, Some(true));
+    let saved = config.to_json();
+    assert!(saved.contains(r#""frontVertical": true"#), "{saved}");
+    assert_eq!(Config::parse(&saved), (config, Vec::new()));
+}
+
 /// `markdown.tableBleed` 是布尔开关，默认开启，读写一致。
 #[test]
 fn markdown_table_bleed_round_trip() {
