@@ -249,6 +249,8 @@ pub enum Setting {
     MarkdownTableLines,
     /// 一、二级标题下方画横线（`markdown.headingUnderline`）。
     MarkdownHeadingUnderline,
+    /// 表格可占用两侧留白而变宽（`markdown.tableBleed`）。
+    MarkdownTableBleed,
     /// 代码块描一道边框（`markdown.codeBlockBorder`）。
     MarkdownCodeBlockBorder,
     /// 表格列间竖线的颜色（`markdown.tableLineColor`）。

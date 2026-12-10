@@ -322,6 +322,7 @@ impl SettingsPage {
                         S::MarkdownTableRadius,
                         S::MarkdownTableLines,
                         S::MarkdownHeadingUnderline,
+                        S::MarkdownTableBleed,
                         S::MarkdownCodeBlockBorder,
                         S::MarkdownFrontVertical,
                         S::MarkdownCtrlWheelZoom,
@@ -655,6 +656,7 @@ impl Setting {
             | S::MarkdownTableRadius
             | S::MarkdownTableLines
             | S::MarkdownHeadingUnderline
+            | S::MarkdownTableBleed
             | S::MarkdownCodeBlockBorder
             | S::MarkdownFrontVertical
             | S::MarkdownCtrlWheelZoom

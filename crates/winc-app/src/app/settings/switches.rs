@@ -67,6 +67,7 @@ impl App {
             Setting::MarkdownHeadingUnderline => {
                 self.config.markdown_heading_underline != Some(false)
             }
+            Setting::MarkdownTableBleed => self.markdown_table_bleed_on(),
             Setting::MarkdownCodeBlockBorder => self.markdown_code_block_border_on(),
             Setting::MarkdownFrontVertical => self.markdown_front_vertical_on(),
             Setting::MarkdownCtrlWheelZoom => self.config.markdown_ctrl_wheel_zoom != Some(false),
@@ -217,6 +218,7 @@ impl App {
             Setting::RemoteImages => self.config.markdown_remote_images = Some(on),
             Setting::MarkdownTableLines => self.config.markdown_table_lines = Some(on),
             Setting::MarkdownHeadingUnderline => self.config.markdown_heading_underline = Some(on),
+            Setting::MarkdownTableBleed => self.config.markdown_table_bleed = Some(on),
             Setting::MarkdownCodeBlockBorder => self.config.markdown_code_block_border = Some(on),
             Setting::MarkdownFrontVertical => self.config.markdown_front_vertical = Some(on),
             Setting::MarkdownCtrlWheelZoom => self.config.markdown_ctrl_wheel_zoom = Some(on),
@@ -365,6 +367,7 @@ impl App {
             setting,
             Setting::MarkdownTableLines
                 | Setting::MarkdownHeadingUnderline
+                | Setting::MarkdownTableBleed
                 | Setting::MarkdownCodeBlockBorder
                 | Setting::MarkdownFrontVertical
         ) {

@@ -137,6 +137,7 @@ impl Setting {
             | Setting::RemoteImages
             | Setting::MarkdownTableLines
             | Setting::MarkdownHeadingUnderline
+            | Setting::MarkdownTableBleed
             | Setting::MarkdownCodeBlockBorder
             | Setting::MarkdownFrontVertical
             | Setting::MarkdownCtrlWheelZoom
