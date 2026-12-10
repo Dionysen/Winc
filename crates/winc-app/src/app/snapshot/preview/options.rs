@@ -334,6 +334,36 @@ fn modifier_wheel_resizes_the_preview_text() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
+/// 提示块排成一张卡片：图标与正文都在预览里，且整块占用的高度与卡片一致（不留多余空白）。
+#[test]
+fn alerts_render_as_callout_cards() {
+    let (app, dir) = live_doc("md-callout-card", "> [!NOTE]\n> 正文一行\n");
+    let laid = app.preview.markdown.layout.as_ref().unwrap();
+    let block = &laid.blocks[0].block;
+    let card = block
+        .items
+        .iter()
+        .find_map(|item| match item {
+            winc_typeset::Item::Fill { rect, radius, .. } if *radius > 0.0 => Some(*rect),
+            _ => None,
+        })
+        .expect("提示块应有圆角底色");
+    assert!(
+        block
+            .items
+            .iter()
+            .any(|item| matches!(item, winc_typeset::Item::Polygon { .. })),
+        "图标应画出"
+    );
+    assert!(
+        (block.height - card.h).abs() < 0.5,
+        "{} vs {}",
+        block.height,
+        card.h
+    );
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 /// 启动时恢复的标签和命令行打开的文件按记下的显示方式打开。
 #[test]
 fn files_opened_at_launch_use_the_remembered_mode() {
