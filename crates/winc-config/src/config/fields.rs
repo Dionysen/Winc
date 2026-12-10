@@ -360,6 +360,17 @@ const MARKDOWN: &[Field] = &[
     bool_field!("headingUnderline", markdown_heading_underline),
     bool_field!("tableBleed", markdown_table_bleed),
     bool_field!("codeBlockBorder", markdown_code_block_border),
+    Field {
+        key: "tableLineColor",
+        read: |config, value, name, problems| {
+            config.markdown_table_line_color = read_color(value, name, problems)
+        },
+        write: |config| {
+            config
+                .markdown_table_line_color
+                .map(|color| Json::String(color.hex()))
+        },
+    },
     bool_field!("lineNumbers", markdown_line_numbers),
     bool_field!("strictLineBreaks", markdown_strict_breaks),
     bool_field!("outline", markdown_outline),
@@ -1246,6 +1257,19 @@ fn read_bool(value: &Json, key: &str, problems: &mut Vec<String>) -> Option<bool
         problems.push(t!("config-not-bool", name = key));
     }
     value
+}
+
+/// 读取 `#RRGGBB` 形式的颜色设置，类型不符或写法不对时向 `problems` 记录问题并返回 `None`。
+fn read_color(value: &Json, key: &str, problems: &mut Vec<String>) -> Option<HexColor> {
+    let Some(text) = value.as_str() else {
+        problems.push(t!("config-not-string", name = key));
+        return None;
+    };
+    let color = HexColor::parse(text);
+    if color.is_none() {
+        problems.push(t!("config-color-invalid", name = key));
+    }
+    color
 }
 
 /// 读取数字设置并检查范围，类型不符或超出 `range` 时向 `problems` 记录问题并返回 `None`。

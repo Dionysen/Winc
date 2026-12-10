@@ -64,6 +64,7 @@ fn lay_in(
             inline_code_radius: INLINE_CODE_RADIUS,
             table_radius: TABLE_RADIUS,
             code_block_border: true,
+            table_column_line: None,
             table_lines: false,
             heading_underline: true,
         };
@@ -290,6 +291,34 @@ fn code_blocks_keep_their_text_and_are_highlighted() {
     assert!(texts(out).iter().any(|t| t.2 == TOKEN));
 }
 
+/// 表格列间竖线用设置的颜色；不设置时用主题推出的淡色。
+#[test]
+fn table_column_lines_use_the_configured_color() {
+    let markdown = "| a | b |\n| - | - |\n| 1 | 2 |\n";
+    let column = |color: Option<Color>| {
+        let mut renderer = Renderer::offscreen(800.0, 600.0, 1.0, Color::hex(0xffffff)).unwrap();
+        let laid = lay_in(
+            &mut renderer,
+            markdown,
+            600.0,
+            &HashMap::new(),
+            (0.0, 0.0),
+            &|cx| {
+                cx.table_lines = true;
+                cx.table_column_line = color;
+            },
+        );
+        laid[0].0.items.iter().find_map(|item| match item {
+            Item::Fill { rect, color, .. } if rect.w <= 1.0 && rect.h > 1.0 => Some(*color),
+            _ => None,
+        })
+    };
+    let colors = Colors::new(TEXT, Color::hex(0x808080), Color::hex(0x3574f0), false);
+    assert_eq!(column(None), Some(colors.table_line));
+    let chosen = Color::hex(0x2563eb);
+    assert_eq!(column(Some(chosen)), Some(chosen));
+}
+
 /// 代码块描一圈 1px 的边框，颜色与表格的内部分割线相同；关掉开关后不再描。
 #[test]
 fn code_block_border_follows_its_switch() {
@@ -372,6 +401,7 @@ fn style_settings_change_code_and_inline_radii() {
             inline_code_radius: 1.0,
             table_radius: TABLE_RADIUS,
             code_block_border: true,
+            table_column_line: None,
             table_lines: false,
             heading_underline: true,
         };
@@ -440,6 +470,7 @@ fn line_switches_control_table_columns_and_heading_rules() {
                 inline_code_radius: INLINE_CODE_RADIUS,
                 table_radius: TABLE_RADIUS,
                 code_block_border: true,
+                table_column_line: None,
                 table_lines,
                 heading_underline,
             };

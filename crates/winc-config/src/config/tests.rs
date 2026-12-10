@@ -592,6 +592,7 @@ fn round_trips_through_json() {
         markdown_heading_underline: Some(false),
         markdown_table_bleed: Some(false),
         markdown_code_block_border: Some(false),
+        markdown_table_line_color: Some(HexColor::parse("#2563eb").unwrap()),
         markdown_line_numbers: Some(false),
         markdown_strict_breaks: Some(true),
         markdown_outline: Some(false),
@@ -1352,6 +1353,30 @@ fn markdown_line_switches_round_trip() {
     assert!(saved.contains(r#""tableLines": true"#), "{saved}");
     assert!(saved.contains(r#""headingUnderline": false"#), "{saved}");
     assert_eq!(Config::parse(&saved), (config, Vec::new()));
+}
+
+/// `markdown.tableLineColor` 读 `#RRGGBB`，写法不对时报告并忽略。
+#[test]
+fn markdown_table_line_color_round_trip() {
+    let (config, problems) = Config::parse(r##"{"markdown":{"tableLineColor":"#2563EB"}}"##);
+    assert!(problems.is_empty(), "{problems:?}");
+    assert_eq!(
+        config.markdown_table_line_color.map(HexColor::rgb),
+        Some([0x25, 0x63, 0xeb])
+    );
+    let saved = config.to_json();
+    assert!(
+        saved.contains(r##""tableLineColor": "#2563eb""##),
+        "{saved}"
+    );
+    assert_eq!(Config::parse(&saved), (config, Vec::new()));
+    // 不带 `#` 的写法同样接受；位数不对、含非十六进制字符或为空时报告。
+    for bad in ["#2563e", "#2563eg", "", "#", "#2563eb0"] {
+        let text = format!(r##"{{"markdown":{{"tableLineColor":"{bad}"}}}}"##);
+        let (config, problems) = Config::parse(&text);
+        assert_eq!(config.markdown_table_line_color, None, "{bad:?}");
+        assert_eq!(problems.len(), 1, "{bad:?}: {problems:?}");
+    }
 }
 
 /// `markdown.codeBlockBorder` 是布尔开关，默认开启，读写一致。

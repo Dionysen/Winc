@@ -5,7 +5,7 @@ use std::collections::HashMap;
 use std::ops::Range;
 use std::sync::Arc;
 
-use cpui_render::Frame;
+use cpui_render::{Color, Frame};
 use winc_preview::markdown::{Block, Markdown};
 use winc_typeset::{Colors, Cx, Drift, Env, LaidBlock, Out, Raw};
 
@@ -98,6 +98,7 @@ pub(super) fn with_cx<R>(
             v.to_bits().hash(h);
         }
         key.code_block_border.hash(h);
+        key.table_column_line.hash(h);
         key.table_lines.hash(h);
         key.heading_underline.hash(h);
         for c in [key.text, key.background] {
@@ -143,6 +144,9 @@ pub(super) fn with_cx<R>(
         inline_code_radius: key.inline_code_radius,
         table_radius: key.table_radius,
         code_block_border: key.code_block_border,
+        table_column_line: key
+            .table_column_line
+            .map(|[r, g, b]| Color::hex(u32::from(r) << 16 | u32::from(g) << 8 | u32::from(b))),
         table_lines: key.table_lines,
         heading_underline: key.heading_underline,
     };
