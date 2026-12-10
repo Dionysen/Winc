@@ -44,7 +44,7 @@ impl Cx<'_, '_> {
         flow
     }
 
-    /// 排一段引用：左侧一道竖线，内容缩进。
+    /// 排一段引用：左侧一道竖线，内容缩进，上下留出与普通块相同的段间距，整块铺一层同色的淡底。
     ///
     /// `alert` 不为 `None` 时是提示块，按 Inimark 的样式排成一张卡片，见 [`Cx::alert`]。
     #[allow(clippy::too_many_arguments)]
@@ -69,8 +69,20 @@ impl Cx<'_, '_> {
             color: self.colors.muted,
             ..env
         };
-        let flow = self.blocks(blocks, inner, y, room, env, out);
-        let height = flow.height;
+        // 上下各留一段与普通块相同的段间距，文字不贴着竖条的两端。
+        let pad = base * self.block_spacing;
+        let bg_at = out.items.len();
+        let flow = self.blocks(blocks, inner, y + pad, room, env, out);
+        let height = flow.height + pad * 2.0;
+        // 底色是竖条颜色 20% 不透明度的淡色，直角铺满整块，垫在文字下面。
+        out.items.insert(
+            bg_at,
+            Item::Fill {
+                rect: Rect::new(x, y, width, height),
+                color: self.colors.border.alpha(0.05),
+                radius: 0.0,
+            },
+        );
         out.items.push(Item::Fill {
             rect: Rect::new(x, y, bar, height),
             color: self.colors.border,

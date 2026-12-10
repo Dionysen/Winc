@@ -355,6 +355,38 @@ fn vertical_front_matter_keys_look_like_the_header() {
     assert!(left.1 > right.1, "键应比值重：{weights:?}");
 }
 
+/// 普通引用的底色是竖条颜色 20% 不透明度的淡色，直角铺满整块。
+#[test]
+fn quotes_are_tinted_with_the_bar_color() {
+    let laid = lay("> 引用一行\n", 600.0);
+    let out = &laid[0].0;
+    let colors = Colors::new(TEXT, Color::hex(0x808080), Color::hex(0x3574f0), false);
+    let fills: Vec<(Rect, Color, f32)> = out
+        .items
+        .iter()
+        .filter_map(|item| match item {
+            Item::Fill {
+                rect,
+                color,
+                radius,
+            } => Some((*rect, *color, *radius)),
+            _ => None,
+        })
+        .collect();
+    // 上下各留一段与普通块相同的段间距。
+    let para = lay("引用一行\n", 600.0);
+    assert_eq!(laid[0].1, para[0].1 + 2.0 * 16.0 * BLOCK_SPACING);
+    // 整块底色：从块左边缘铺满一栏，铺到块的高度。
+    let (bg, bg_color, bg_radius) = fills[0];
+    assert_eq!(bg, Rect::new(0.0, 0.0, 600.0, laid[0].1));
+    assert_eq!(bg_radius, 0.0);
+    assert_eq!(bg_color, colors.border.alpha(0.2));
+    // 竖条压在底色上，仍是原来的不透明度。
+    let (bar, bar_color, _) = fills[1];
+    assert!(bar.w < 10.0 && bar.h == bg.h);
+    assert_eq!(bar_color, colors.border);
+}
+
 /// 提示块是一整块卡片：提示色 14% 的底色、4 逻辑像素圆角，左上角是提示色的图标和粗体标题，
 /// 正文用正文颜色；`[!CAUTION]` 与 Inimark 一样按 Warning 绘制。
 #[test]
