@@ -475,3 +475,48 @@ fn the_window_frame_is_noted_once_resizing_settles() {
 
     std::fs::remove_dir_all(&dir).unwrap();
 }
+
+/// 窗口边距与区块间距按设置摆放：改大后侧栏左边缘、编辑区左边缘都随之右移，分隔条同宽。
+#[test]
+fn the_window_margin_and_panel_gap_follow_their_settings() {
+    use crate::theme::{DEFAULT_ISLAND_GAP, DEFAULT_ISLAND_MARGIN};
+
+    let dir = sample_folder("island-spacing");
+    let mut app = app_with(&dir.join("a.md"), true);
+    paint(&mut app);
+    // 默认：两者都是 6。
+    assert_eq!(app.layout.margin, DEFAULT_ISLAND_MARGIN);
+    assert_eq!(app.layout.gap, DEFAULT_ISLAND_GAP);
+    assert_eq!(app.layout.sidebar.x, DEFAULT_ISLAND_MARGIN);
+    let default_main = app.layout.editor.x;
+
+    // 窗口边距调到 12：卡片左侧的留白变宽，右侧的编辑区随之变窄。
+    let default_sidebar = app.layout.sidebar.w;
+    let default_editor = app.layout.editor.w;
+    app.config.ui_window_margin = Some(12.0);
+    app.relayout();
+    paint(&mut app);
+    assert_eq!(app.layout.margin, 12.0);
+    assert_eq!(app.layout.sidebar.x, 12.0);
+    assert_eq!(app.layout.top_bar_end, 12.0 + crate::theme::TOP_BAR);
+    assert_eq!(app.layout.sidebar.w, default_sidebar - 6.0);
+    assert_eq!(app.layout.editor.w, default_editor - 6.0);
+
+    // 区块间距调到 16：编辑区再右移，分隔条同宽。
+    let before = app.layout.editor.x;
+    app.config.ui_panel_gap = Some(16.0);
+    app.relayout();
+    paint(&mut app);
+    assert_eq!(app.layout.gap, 16.0);
+    assert_eq!(app.layout.splitter.w, 16.0);
+    assert_eq!(app.layout.editor.x, before + 5.0);
+    assert_eq!(app.layout.editor.w, default_editor - 11.0);
+
+    // 两处都恢复默认时回到原来的位置。
+    app.config.ui_window_margin = None;
+    app.config.ui_panel_gap = None;
+    app.relayout();
+    paint(&mut app);
+    assert_eq!(app.layout.editor.x, default_main);
+    let _ = std::fs::remove_dir_all(&dir);
+}
