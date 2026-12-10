@@ -214,7 +214,6 @@ pub enum Setting {
     /// 代码块描一道边框（`markdown.codeBlockBorder`）。
     MarkdownCodeBlockBorder,
     /// 表格列间竖线的颜色（`markdown.tableLineColor`）。
-    MarkdownTableLineColor,
     /// front matter 的表格竖向排列（`markdown.frontVertical`）。
     MarkdownFrontVertical,
     /// Markdown 预览显示行号（`markdown.lineNumbers`）。
@@ -561,7 +560,6 @@ impl Setting {
             S::MarkdownHeadingUnderline => "markdown.headingUnderline",
             S::MarkdownTableBleed => "markdown.tableBleed",
             S::MarkdownCodeBlockBorder => "markdown.codeBlockBorder",
-            S::MarkdownTableLineColor => "markdown.tableLineColor",
             S::MarkdownFrontVertical => "markdown.frontVertical",
             S::MarkdownLineNumbers => "markdown.lineNumbers",
             S::MarkdownStrictBreaks => "markdown.strictLineBreaks",
@@ -747,7 +745,6 @@ impl Setting {
             Setting::MarkdownHeadingUnderline => t!("settings-markdown-heading-underline"),
             Setting::MarkdownTableBleed => t!("settings-markdown-table-bleed"),
             Setting::MarkdownCodeBlockBorder => t!("settings-markdown-code-block-border"),
-            Setting::MarkdownTableLineColor => t!("settings-markdown-table-line-color"),
             Setting::MarkdownFrontVertical => t!("settings-markdown-front-vertical"),
             Setting::MarkdownLineNumbers => t!("settings-markdown-line-numbers"),
             Setting::MarkdownStrictBreaks => t!("settings-markdown-strict-breaks"),
@@ -954,7 +951,6 @@ impl Setting {
             Setting::MarkdownCodeBlockBorder => {
                 Some(t!("settings-markdown-code-block-border-desc"))
             }
-            Setting::MarkdownTableLineColor => Some(t!("settings-markdown-table-line-color-desc")),
             Setting::MarkdownFrontVertical => Some(t!("settings-markdown-front-vertical-desc")),
             Setting::MarkdownLineNumbers => Some(t!("settings-markdown-line-numbers-desc")),
             Setting::MarkdownStrictBreaks => Some(t!("settings-markdown-strict-breaks-desc")),

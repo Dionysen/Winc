@@ -143,13 +143,12 @@ impl Cx<'_, '_> {
         ));
         // 竖线：开启完整网格时在相邻列的边界上画一道竖线，与行间横线同色，两端贴在外框内侧。
         if self.table_lines {
-            let color = self.table_column_line.unwrap_or(self.colors.table_line);
             let mut edge = x;
             for w in widths[..widths.len().saturating_sub(1)].iter() {
                 edge += *w;
                 out.push(Item::Fill {
                     rect: Rect::new(edge, y + 1.0, 1.0, (top - y - 1.0).max(0.0)),
-                    color,
+                    color: self.colors.table_line,
                     radius: 0.0,
                 });
             }
