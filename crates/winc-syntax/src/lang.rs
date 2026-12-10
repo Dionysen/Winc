@@ -291,7 +291,6 @@ const FENCE_ALIASES: &[(&str, &str)] = &[
     ("shell-session", "shell"),
     ("gitignore", "ignore"),
     ("jsonc", "json"),
-    ("mdx", "markdown"),
     ("proto3", "protobuf"),
 ];
 

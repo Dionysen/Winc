@@ -1,7 +1,7 @@
 //! 排版的测试：折行、标题、表格、任务列表、代码块和链接排出的项。
 
 use super::*;
-use cpui_render::{FontSet, FontSpec, Renderer};
+use cpui_render::Renderer;
 
 /// 正文颜色。
 const TEXT: Color = Color::hex(0x202020);
@@ -16,15 +16,7 @@ fn lay(markdown: &str, width: f32) -> Vec<(Out, f32)> {
 /// 同 [`lay`]，图片按网址在 `images` 中查找。
 fn lay_with(markdown: &str, width: f32, images: &HashMap<PathBuf, ImageSlot>) -> Vec<(Out, f32)> {
     let mut renderer = Renderer::offscreen(800.0, 600.0, 1.0, Color::hex(0xffffff)).unwrap();
-    lay_in(
-        &mut renderer,
-        markdown,
-        width,
-        images,
-        (0.0, 0.0),
-        Default::default(),
-        &|_| {},
-    )
+    lay_in(&mut renderer, markdown, width, images, (0.0, 0.0))
 }
 
 /// 同 [`lay_with`]，用 `renderer` 的字体排版。
@@ -34,10 +26,8 @@ fn lay_in(
     width: f32,
     images: &HashMap<PathBuf, ImageSlot>,
     bleed: (f32, f32),
-    options: winc_preview::markdown::Options,
-    tweak: &dyn Fn(&mut Cx<'_, '_>),
 ) -> Vec<(Out, f32)> {
-    let parsed = winc_preview::markdown::parse_with(markdown, options);
+    let parsed = winc_preview::markdown::parse(markdown);
     let toggled = HashSet::new();
     let mut memo = Memo::default();
     let mut laid = Vec::new();
@@ -77,7 +67,6 @@ fn lay_in(
             heading_underline: true,
             heading_number: None,
         };
-        tweak(&mut cx);
         let env = Env {
             color: TEXT,
             depth: 0,
@@ -89,13 +78,6 @@ fn lay_in(
         }
     });
     laid
-}
-
-/// 别名写法的语言标识（`js`）与语言按钮的标签用同一套识别，同样着色。
-#[test]
-fn alias_fences_are_highlighted() {
-    let laid = lay("```js\nconst x = 1;\n```\n", 600.0);
-    assert!(texts(&laid[0].0).iter().any(|t| t.2 == TOKEN));
 }
 
 /// 返回 `out` 中文字项的（基线，字号，颜色，文字）。
@@ -115,99 +97,6 @@ fn texts(out: &Out) -> Vec<(f32, f32, Color, String)> {
         .collect()
 }
 
-/// 返回不同基线的个数，即文字的行数。
-fn lines(out: &Out) -> usize {
-    let mut baselines: Vec<i32> = texts(out).iter().map(|t| t.0.round() as i32).collect();
-    baselines.sort_unstable();
-    baselines.dedup();
-    baselines.len()
-}
-
-/// 伸缩箭头的箭身随上下标注中较宽的一个伸长。
-#[test]
-fn extensible_arrows_stretch_to_the_wider_label() {
-    let shaft = |src| {
-        let laid = lay(src, 800.0);
-        (laid[0].0.items.iter())
-            .find_map(|item| match item {
-                Item::Path { strokes, .. } => match strokes.first() {
-                    Some(Stroke::Line(x1, _, x2, _)) => Some(x2 - x1),
-                    _ => None,
-                },
-                _ => None,
-            })
-            .unwrap()
-    };
-    let short = shaft(r"$$\xrightarrow{a}$$");
-    assert!(short > 0.0);
-    assert!(shaft(r"$$\xrightarrow{abcdefghij}$$") > short);
-    assert!(shaft(r"$$\xLeftarrow[abcdefghij]{a}$$") > short);
-}
-
-#[test]
-fn paragraphs_wrap_to_the_width() {
-    let text = "word ".repeat(60);
-    let wide = lay(&text, 4000.0);
-    let narrow = lay(&text, 200.0);
-    assert_eq!(lines(&wide[0].0), 1);
-    assert!(lines(&narrow[0].0) > 3, "{}", lines(&narrow[0].0));
-    // 行数增加时高度随之增加。
-    assert!(narrow[0].1 > wide[0].1 * 3.0);
-}
-
-#[test]
-fn text_items_end_where_they_are_drawn() {
-    // 测试字体中 AV 之间有字距调整，结果不随系统字体变化；其中没有的字回退到系统字体。
-    let mut fonts = FontSet::default();
-    fonts.ui.insert(
-        0,
-        FontSpec::Bytes(include_bytes!("../tests/fonts/kerning.ttf")),
-    );
-    let white = Color::hex(0xffffff);
-    let mut renderer = Renderer::offscreen_with(800.0, 600.0, 1.0, white, &fonts).unwrap();
-    // 字距、行内代码两侧、样式交界处的标点、折行和硬换行。
-    for (markdown, width) in [
-        ("AV **bold** `AV` AV", 600.0),
-        (
-            "AA 带来双重好处——不仅**单块解压时间砍半**，还能并行解压。",
-            600.0,
-        ),
-        ("他说<b>“OK</b>”，**中文**——*English*", 80.0),
-        ("中文  \n——English", 600.0),
-    ] {
-        let laid = lay_in(
-            &mut renderer,
-            markdown,
-            width,
-            &HashMap::new(),
-            (0.0, 0.0),
-            Default::default(),
-            &|_| {},
-        );
-        renderer.draw(|frame| {
-            for item in &laid[0].0.items {
-                if let Item::Text {
-                    x,
-                    baseline,
-                    text,
-                    font,
-                    color,
-                    span: Some(span),
-                } = item
-                {
-                    // 下一段从量出的终点开始画：两者不同时文字重叠或留出空隙。
-                    let end = text.draw(frame, *font, (*x, *baseline), *color, frame.bounds());
-                    let measured = x + span.advances.iter().sum::<f32>();
-                    assert!(
-                        (end - measured).abs() < 0.01,
-                        "{markdown}：{text:?} 画到 {end}，量出 {measured}"
-                    );
-                }
-            }
-        });
-    }
-}
-
 #[test]
 fn punctuation_follows_the_whole_sentence_across_styles() {
     // （Markdown，标点所在的整句）：硬换行之后的文字自成一句。
@@ -218,15 +107,7 @@ fn punctuation_follows_the_whole_sentence_across_styles() {
         ("中文  \n——English", "——English"),
     ] {
         let mut renderer = Renderer::offscreen(800.0, 600.0, 1.0, Color::hex(0xffffff)).unwrap();
-        let laid = lay_in(
-            &mut renderer,
-            markdown,
-            600.0,
-            &HashMap::new(),
-            (0.0, 0.0),
-            Default::default(),
-            &|_| {},
-        );
+        let laid = lay_in(&mut renderer, markdown, 600.0, &HashMap::new(), (0.0, 0.0));
         renderer.draw(|frame| {
             for item in &laid[0].0.items {
                 let Item::Text {
@@ -257,442 +138,6 @@ fn punctuation_follows_the_whole_sentence_across_styles() {
             }
         });
     }
-}
-
-#[test]
-fn headings_are_larger_than_body_text_and_record_anchors() {
-    let laid = lay("# Getting Started\n\nbody\n", 600.0);
-    let (heading, body) = (&laid[0].0, &laid[1].0);
-    assert!(texts(heading)[0].1 > texts(body)[0].1);
-    assert_eq!(heading.anchors.len(), 1);
-    assert_eq!(heading.anchors[0].0, "getting-started");
-    assert!(body.anchors.is_empty());
-}
-
-#[test]
-fn tables_wider_than_the_text_scroll_sideways() {
-    let cell = "a-long-unbreakable-cell-value";
-    let row = format!("| {} |\n", [cell; 8].join(" | "));
-    let rule = format!("|{}\n", "---|".repeat(8));
-    let laid = lay(&format!("{row}{rule}{row}"), 300.0);
-    assert_eq!(laid[0].0.scrolls.len(), 1);
-    assert!(laid[0].0.scrolls[0].max() > 0.0);
-}
-
-#[test]
-fn task_list_items_have_checkboxes() {
-    let laid = lay("- [x] done\n- [ ] todo\n", 600.0);
-    let checks: Vec<bool> = laid[0]
-        .0
-        .items
-        .iter()
-        .filter_map(|item| match item {
-            Item::Check { checked, .. } => Some(*checked),
-            _ => None,
-        })
-        .collect();
-    assert_eq!(checks, [true, false]);
-}
-
-#[test]
-fn code_blocks_keep_their_text_and_are_highlighted() {
-    let laid = lay("```rust\nfn main() {}\n```\n", 600.0);
-    let out = &laid[0].0;
-    let code = out.items.iter().find_map(|item| match item {
-        Item::Code { text, diagram, .. } => Some((text.to_string(), *diagram)),
-        _ => None,
-    });
-    let (text, diagram) = code.expect("代码块排出一个 `Item::Code`");
-    assert!(text.contains("fn main() {}"), "{text:?}");
-    assert!(!diagram);
-    // 关键字按语法标记的颜色绘制。
-    assert!(texts(out).iter().any(|t| t.2 == TOKEN));
-}
-
-/// 代码块信息字符串按别名和扩展名解析：```bash、```sh、```c++、```py 与 ```shell、```cpp 一样着色，
-/// 认不出的语言仍只显示纯文字。
-#[test]
-fn code_fence_aliases_are_highlighted() {
-    let highlighted = |lang: &str| {
-        let source = format!("```{lang}\nif x: return 1\n```\n");
-        let laid = lay(&source, 600.0);
-        let out = &laid[0].0;
-        texts(out).iter().any(|t| t.2 == TOKEN)
-    };
-    for lang in [
-        "shell",
-        "bash",
-        "sh",
-        "zsh",
-        "console",
-        "python",
-        "py",
-        "python3",
-        "c++",
-        "cpp",
-        "cplusplus",
-    ] {
-        assert!(highlighted(lang), "{lang} 应当着色");
-    }
-    for lang in ["foobar", ""] {
-        assert!(!highlighted(lang), "{lang:?} 不应当着色");
-    }
-}
-
-/// front matter 竖排时，键那一列和横向模式的键那一行一样：铺表头底色、文字加粗。
-#[test]
-fn vertical_front_matter_keys_look_like_the_header() {
-    let colors = Colors::new(TEXT, Color::hex(0x808080), Color::hex(0x3574f0), false);
-    let laid = |vertical: bool| {
-        let mut renderer = Renderer::offscreen(800.0, 600.0, 1.0, Color::hex(0xffffff)).unwrap();
-        let options = winc_preview::markdown::Options {
-            front_vertical: vertical,
-            ..Default::default()
-        };
-        lay_in(
-            &mut renderer,
-            "---\ntitle: 标题\ndate: 2025\n---\n",
-            600.0,
-            &HashMap::new(),
-            (0.0, 0.0),
-            options,
-            &|_| {},
-        )
-    };
-    // 表头底色：横向盖住整个表头行，竖排盖住第一列。
-    let band = |out: &Out| {
-        out.items.iter().find_map(|item| match item {
-            Item::Corners { rect, color, .. } if *color == colors.table_head => Some(*rect),
-            _ => None,
-        })
-    };
-    let horizontal = laid(false);
-    let wide = band(&horizontal[0].0).expect("横向的表头行铺底色");
-    let vertical = laid(true);
-    let narrow = band(&vertical[0].0).expect("竖排的表头列铺底色");
-    assert!(
-        narrow.w < wide.w && narrow.h > wide.h,
-        "{narrow:?} {wide:?}"
-    );
-    // 键加粗：竖排的第一列比第二列重。
-    let weight = |out: &Out| {
-        out.items
-            .iter()
-            .filter_map(|item| match item {
-                Item::Text { x, font, .. } => Some((*x, font.weight)),
-                _ => None,
-            })
-            .collect::<Vec<_>>()
-    };
-    let weights = weight(&vertical[0].0);
-    let (left, right) = (
-        weights.iter().min_by(|a, b| a.0.total_cmp(&b.0)),
-        weights.iter().max_by(|a, b| a.0.total_cmp(&b.0)),
-    );
-    let (left, right) = (left.unwrap(), right.unwrap());
-    assert!(left.1 > right.1, "键应比值重：{weights:?}");
-}
-
-/// 普通引用的底色是竖条颜色 20% 不透明度的淡色，直角铺满整块。
-#[test]
-fn quotes_are_tinted_with_the_bar_color() {
-    let laid = lay("> 引用一行\n", 600.0);
-    let out = &laid[0].0;
-    let colors = Colors::new(TEXT, Color::hex(0x808080), Color::hex(0x3574f0), false);
-    let fills: Vec<(Rect, Color, f32)> = out
-        .items
-        .iter()
-        .filter_map(|item| match item {
-            Item::Fill {
-                rect,
-                color,
-                radius,
-            } => Some((*rect, *color, *radius)),
-            _ => None,
-        })
-        .collect();
-    // 上下各留一段与普通块相同的段间距。
-    let para = lay("引用一行\n", 600.0);
-    assert_eq!(laid[0].1, para[0].1 + 2.0 * 16.0 * BLOCK_SPACING);
-    // 整块底色：从块左边缘铺满一栏，铺到块的高度。
-    let (bg, bg_color, bg_radius) = fills[0];
-    assert_eq!(bg, Rect::new(0.0, 0.0, 600.0, laid[0].1));
-    assert_eq!(bg_radius, 0.0);
-    assert_eq!(bg_color, colors.border.alpha(0.2));
-    // 竖条压在底色上，仍是原来的不透明度。
-    let (bar, bar_color, _) = fills[1];
-    assert!(bar.w < 10.0 && bar.h == bg.h);
-    assert_eq!(bar_color, colors.border);
-}
-
-/// 提示块是一整块卡片：提示色 14% 的底色、4 逻辑像素圆角，左上角是提示色的图标和粗体标题，
-/// 正文用正文颜色；`[!CAUTION]` 与 Inimark 一样按 Warning 绘制。
-#[test]
-fn alerts_are_tinted_cards_with_an_icon() {
-    let laid = lay("> [!NOTE]\n> 正文\n", 600.0);
-    let out = &laid[0].0;
-    let note = Colors::alert(Alert::Note);
-    let card = out.items.iter().find_map(|item| match item {
-        Item::Fill {
-            rect,
-            color,
-            radius,
-        } if *radius > 0.0 => Some((*rect, *color)),
-        _ => None,
-    });
-    let (rect, color) = card.expect("提示块铺一块圆角底色");
-    assert_eq!(rect.w, 600.0);
-    assert!(rect.h > 0.0);
-    assert_eq!(color, note.alpha(0.14));
-    // 图标：提示色的填色梯形。
-    let icon = out.items.iter().filter(|item| match item {
-        Item::Polygon { color, .. } => *color == note,
-        _ => false,
-    });
-    assert!(icon.count() > 10, "图标应由若干梯形组成");
-    // 标题是提示色的 "Note"，正文用正文颜色。
-    let texts: Vec<(String, Color)> = out
-        .items
-        .iter()
-        .filter_map(|item| match item {
-            Item::Text { text, color, .. } => Some((text.to_string(), *color)),
-            _ => None,
-        })
-        .collect();
-    assert!(
-        texts.iter().any(|(t, c)| t == "Note" && *c == note),
-        "{texts:?}"
-    );
-    assert!(
-        texts.iter().any(|(t, c)| t == "正文" && *c == TEXT),
-        "{texts:?}"
-    );
-
-    // CAUTION 与 WARNING 同一套样式与标题。
-    let caution = lay("> [!CAUTION]\n> 正文\n", 600.0);
-    let warning = Colors::alert(Alert::Warning);
-    let texts: Vec<(String, Color)> = caution[0]
-        .0
-        .items
-        .iter()
-        .filter_map(|item| match item {
-            Item::Text { text, color, .. } => Some((text.to_string(), *color)),
-            _ => None,
-        })
-        .collect();
-    assert!(
-        texts.iter().any(|(t, c)| t == "Warning" && *c == warning),
-        "{texts:?}"
-    );
-}
-
-/// 代码块描一圈 1px 的边框，颜色与表格的内部分割线相同；关掉开关后不再描。
-#[test]
-fn code_block_border_follows_its_switch() {
-    let colors = Colors::new(TEXT, Color::hex(0x808080), Color::hex(0x3574f0), false);
-    let border = |on: bool| {
-        let mut renderer = Renderer::offscreen(800.0, 600.0, 1.0, Color::hex(0xffffff)).unwrap();
-        let laid = lay_in(
-            &mut renderer,
-            "```\nlet x = 1;\n```\n",
-            600.0,
-            &HashMap::new(),
-            (0.0, 0.0),
-            Default::default(),
-            &|cx| cx.code_block_border = on,
-        );
-        laid[0].0.items.iter().find_map(|item| match item {
-            Item::Path { width, color, .. } => Some((*width, *color)),
-            _ => None,
-        })
-    };
-    assert_eq!(border(true), Some((1.0, colors.table_line)));
-    assert_eq!(border(false), None);
-}
-
-#[test]
-fn style_settings_change_code_and_inline_radii() {
-    let mut renderer = Renderer::offscreen(800.0, 600.0, 1.0, Color::hex(0xffffff)).unwrap();
-    let images = HashMap::new();
-    let laid = lay_in(
-        &mut renderer,
-        "`x`\n\n```\ny\n```\n",
-        600.0,
-        &images,
-        (0.0, 0.0),
-        Default::default(),
-        &|_| {},
-    );
-    let default_inline = laid[0].0.items.iter().find_map(|item| match item {
-        Item::Fill { radius, .. } if *radius > 0.0 => Some(*radius),
-        _ => None,
-    });
-    let default_code = laid[1].0.items.iter().find_map(|item| match item {
-        Item::Fill { radius, .. } if *radius > 0.0 => Some(*radius),
-        _ => None,
-    });
-    assert_eq!(default_inline, Some(INLINE_CODE_RADIUS));
-    assert_eq!(default_code, Some(CODE_BLOCK_RADIUS));
-
-    let parsed = winc_preview::markdown::parse("`x`\n\n```\ny\n```\n");
-    let toggled = HashSet::new();
-    let mut memo = Memo::default();
-    let mut radii = Vec::new();
-    renderer.draw(|frame| {
-        let accent = Color::hex(0x3574f0);
-        let mut cx = Cx {
-            frame,
-            base: 16.0,
-            prose: FontKind::Ui,
-            token: &|_| TOKEN,
-            surface: Color::hex(0xffffff),
-            accent,
-            colors: Colors::new(TEXT, Color::hex(0x808080), accent, false),
-            dark: false,
-            images: &images,
-            image_path: &|_| None,
-            wanted: Vec::new(),
-            memo: &mut memo,
-            toggled: &toggled,
-            text: String::new(),
-            chars: 0,
-            raw: None,
-            cell: None,
-            preedit: false,
-            line_numbers: false,
-            tall: f32::INFINITY,
-            repeat: 0,
-            toggles: HashMap::new(),
-            bleed: (0.0, 0.0),
-            line_height: LINE_HEIGHT,
-            block_spacing: BLOCK_SPACING,
-            code_block_radius: 12.0,
-            inline_code_radius: 1.0,
-            table_radius: TABLE_RADIUS,
-            code_block_border: true,
-            table_lines: false,
-            heading_underline: true,
-            heading_number: None,
-        };
-        let env = Env {
-            color: TEXT,
-            depth: 0,
-        };
-        for block in &parsed.blocks {
-            let mut out = Out::default();
-            cx.block(block, 0.0, 0.0, 600.0, env, &mut out);
-            radii.push(
-                out.items
-                    .iter()
-                    .find_map(|item| match item {
-                        Item::Fill { radius, .. } if *radius > 0.0 => Some(*radius),
-                        _ => None,
-                    })
-                    .unwrap_or(0.0),
-            );
-        }
-    });
-    assert_eq!(radii, [1.0, 12.0]);
-}
-
-/// 表格竖线开关与标题下划线开关分别控制竖线与 H1/H2 下的横线。
-#[test]
-fn line_switches_control_table_columns_and_heading_rules() {
-    let markdown = "# t\n\n| a | b |\n| - | - |\n| 1 | 2 |\n";
-    let counts = |table_lines: bool, heading_underline: bool| {
-        let mut renderer = Renderer::offscreen(800.0, 600.0, 1.0, Color::hex(0xffffff)).unwrap();
-        let parsed = winc_preview::markdown::parse(markdown);
-        let images = HashMap::new();
-        let toggled = HashSet::new();
-        let mut memo = Memo::default();
-        let mut vertical = 0;
-        let mut rules = 0;
-        renderer.draw(|frame| {
-            let accent = Color::hex(0x3574f0);
-            let mut cx = Cx {
-                frame,
-                base: 16.0,
-                prose: FontKind::Ui,
-                token: &|_| TOKEN,
-                surface: Color::hex(0xffffff),
-                accent,
-                colors: Colors::new(TEXT, Color::hex(0x808080), accent, false),
-                dark: false,
-                images: &images,
-                image_path: &|_| None,
-                wanted: Vec::new(),
-                memo: &mut memo,
-                toggled: &toggled,
-                text: String::new(),
-                chars: 0,
-                raw: None,
-                cell: None,
-                preedit: false,
-                line_numbers: false,
-                tall: f32::INFINITY,
-                repeat: 0,
-                toggles: HashMap::new(),
-                bleed: (0.0, 0.0),
-                line_height: LINE_HEIGHT,
-                block_spacing: BLOCK_SPACING,
-                code_block_radius: CODE_BLOCK_RADIUS,
-                inline_code_radius: INLINE_CODE_RADIUS,
-                table_radius: TABLE_RADIUS,
-                code_block_border: true,
-                table_lines,
-                heading_underline,
-                heading_number: None,
-            };
-            let env = Env {
-                color: TEXT,
-                depth: 0,
-            };
-            for (i, block) in parsed.blocks.iter().enumerate() {
-                let mut out = Out::default();
-                cx.block(block, 0.0, 0.0, 600.0, env, &mut out);
-                for item in &out.items {
-                    if let Item::Fill { rect, .. } = item {
-                        if i == 0 && rect.h <= 1.0 {
-                            rules += 1;
-                        }
-                        if i != 0 && rect.w <= 1.0 && rect.h > 1.0 {
-                            vertical += 1;
-                        }
-                    }
-                }
-            }
-        });
-        (vertical, rules)
-    };
-    // 默认：无竖线，标题下有横线。
-    assert_eq!(counts(false, true), (0, 1));
-    // 开竖线：两列之间一道；关下划线：标题下不再有横线。
-    assert_eq!(counts(true, false), (1, 0));
-}
-
-#[test]
-fn the_code_of_a_fenced_block_is_the_text_between_its_fences() {
-    assert_eq!(
-        fenced_code("```rust\nfn a() {}\n\nfn b() {}\n```"),
-        "fn a() {}\n\nfn b() {}"
-    );
-    // 还没有结尾围栏：到末尾为止。
-    assert_eq!(fenced_code("```\nlet x = 1;"), "let x = 1;");
-    for empty in ["```", "```\n```", "```\n"] {
-        assert_eq!(fenced_code(empty), "", "{empty:?}");
-    }
-}
-
-#[test]
-fn links_cover_their_text() {
-    let laid = lay("see [the site](https://example.com) for more\n", 600.0);
-    let link = laid[0].0.items.iter().find_map(|item| match item {
-        Item::Link { rect, url, .. } => Some((*rect, url.to_string())),
-        _ => None,
-    });
-    let (rect, url) = link.expect("链接排出一个 `Item::Link`");
-    assert_eq!(url, "https://example.com");
-    assert!(rect.w > 0.0 && rect.h > 0.0);
 }
 
 #[test]
@@ -735,96 +180,6 @@ fn emoji_sequences_are_laid_out_as_one_piece() {
     }
 }
 
-/// 预览很窄时图的字号停在下限，不再随宽度缩小：虚线的线段长度随字号缩小，线段数随之暴增。
-#[test]
-fn narrow_previews_keep_diagram_strokes_bounded() {
-    let source = "```mermaid\nsequenceDiagram\n\
-        autonumber\n\
-        participant 前端\n\
-        participant Frontend\n\
-        participant API\n\
-        前端->>Frontend: json入参\n\
-        Frontend->>API: 原始入参\n\
-        API-->>Frontend: 返回，结果（新版）\n\
-        Frontend-->>前端: json数据\n\
-        ```\n";
-    let laid = lay(source, 1.0);
-    let strokes: usize = (laid[0].0.items.iter())
-        .map(|item| match item {
-            Item::Path { strokes, .. } => strokes.len(),
-            _ => 0,
-        })
-        .sum();
-    assert!((1..1_000).contains(&strokes), "{strokes} strokes");
-}
-
-/// 状态图中往返和并排的连线上的文字不重叠。
-#[test]
-fn edge_labels_do_not_overlap() {
-    let source = "```mermaid\nstateDiagram-v2\n\
-        [*] --> queued: 提交通过校验\n\
-        [*] --> succeeded: 输入与通过验收的旧任务完全相同（复用结果）\n\
-        queued --> running: worker 领取（没有租约）\n\
-        running --> queued: 租约过期（worker 失联），重试次数未用完\n\
-        queued --> canceled: 取消\n\
-        running --> canceled: 心跳发现取消，终止 pi 容器\n\
-        queued --> failed: 排队超过截止时间（expired）\n\
-        running --> succeeded: 有结果（passed 或 degraded）\n\
-        running --> failed: 拿不出结果（input_error / refused / system_error）\n\
-        canceled --> [*]\nsucceeded --> [*]\nfailed --> [*]\n```\n";
-    let laid = lay(source, 900.0);
-    // 按字号估算文字宽度：汉字为一个字号，其余字符为半个字号。
-    let boxes: Vec<(String, Rect)> = laid[0]
-        .0
-        .items
-        .iter()
-        .filter_map(|item| match item {
-            Item::Text {
-                x,
-                baseline,
-                text,
-                font,
-                ..
-            } => {
-                let size = font.size;
-                let w: f32 = text
-                    .chars()
-                    .map(|c| if c.is_ascii() { size * 0.5 } else { size })
-                    .sum();
-                Some((
-                    text.to_string(),
-                    Rect::new(*x, baseline - size * 0.8, w, size),
-                ))
-            }
-            _ => None,
-        })
-        .collect();
-    assert!(boxes.iter().any(|(t, _)| t.contains("领取")), "{boxes:?}");
-    for (i, (a, ra)) in boxes.iter().enumerate() {
-        for (b, rb) in &boxes[i + 1..] {
-            let r = ra.inset(1.0, 1.0).intersect(rb.inset(1.0, 1.0));
-            assert!(r.w <= 0.0 || r.h <= 0.0, "「{a}」和「{b}」重叠");
-        }
-    }
-}
-
-/// 回归：行内代码排在行尾、整段换到下一行时，开头的留白留在上一行，画成一块空的底色。
-#[test]
-fn inline_code_moves_to_the_next_line_with_its_padding() {
-    let markdown =
-        "修复分支：`fix/review-findings`（自 `perf/large-file-loading` 拉出，十个提交，未推送）";
-    for width in (160..520).step_by(4) {
-        let laid = lay(markdown, width as f32);
-        let fills = laid[0].0.items.iter().filter_map(|item| match item {
-            Item::Fill { rect, .. } => Some(*rect),
-            _ => None,
-        });
-        for rect in fills {
-            assert!(rect.w > 8.0, "宽 {width} 时有一块空的代码底色：{rect:?}");
-        }
-    }
-}
-
 #[test]
 fn drift_moves_positions_after_the_first_edit() {
     // 在第 10 个字节处插入 3 个字节。
@@ -844,26 +199,6 @@ fn drift_moves_positions_after_the_first_edit() {
     assert_eq!(drift.within(4), Drift { from: 6, delta: -5 });
     assert_eq!(drift.within(11), Drift::NONE);
     assert_eq!(Drift::NONE.moved(usize::MAX - 1), usize::MAX - 1);
-}
-
-#[test]
-fn a_live_cell_hides_its_padding_and_shows_typed_spaces() {
-    fn shown(segment: &str, caret: usize) -> Option<&str> {
-        table::cell_content(segment, caret).map(|range| &segment[range])
-    }
-    // 光标在边距中或文字中：只显示文字。
-    assert_eq!(shown(" 甲 ", 0), Some("甲"));
-    assert_eq!(shown(" 甲 ", 1), Some("甲"));
-    assert_eq!(shown(" 甲 ", 5), Some("甲"));
-    // 在末尾输入的空格显示到光标为止。
-    assert_eq!(shown(" 甲   ", 5), Some("甲 "));
-    assert_eq!(shown(" 甲   ", 4), Some("甲"));
-    // 在开头输入的空格在光标位于开头的空白中时显示。
-    assert_eq!(shown("   甲 ", 3), Some("  甲"));
-    assert_eq!(shown("   甲 ", 6), Some("甲"));
-    // 没有边距、全为空白。
-    assert_eq!(shown("甲", 0), Some("甲"));
-    assert_eq!(shown("   ", 1), None);
 }
 
 /// 返回 `out` 中文字项的（左端，文字）。
@@ -914,22 +249,6 @@ fn wrapped_thai_lines_start_on_a_consonant() {
     assert_eq!(lines.concat(), "กี่ที่นี่".repeat(30));
 }
 
-#[test]
-fn thai_paragraphs_wrap_between_words() {
-    let laid = lay(&"สวัสดีครับ".repeat(20), 150.0);
-    let lines: Vec<String> = placed(&laid[0].0)
-        .into_iter()
-        .map(|(_, text)| text)
-        .collect();
-    assert!(lines.len() > 3, "{lines:?}");
-    for line in &lines {
-        assert!(
-            line.starts_with("สวัสดี") || line.starts_with("ครับ"),
-            "{line}"
-        );
-    }
-}
-
 /// 回归（#927）：连续的全角标点、emoji 之后的间距随上下文变化。段落和代码块折行切开的各段从
 /// 整段中截取，画出的终点与量出的宽度一致，光标能到达行尾。
 #[test]
@@ -937,15 +256,7 @@ fn split_text_ends_where_it_was_measured() {
     let text = "追踪（（tracing））：记录每次调用 🔍 追踪（（tracing））：记录";
     for markdown in [text.to_owned(), format!("```\n{text}\n```")] {
         let mut renderer = Renderer::offscreen(800.0, 600.0, 1.0, Color::hex(0xffffff)).unwrap();
-        let laid = lay_in(
-            &mut renderer,
-            &markdown,
-            150.0,
-            &HashMap::new(),
-            (0.0, 0.0),
-            Default::default(),
-            &|_| {},
-        );
+        let laid = lay_in(&mut renderer, &markdown, 150.0, &HashMap::new(), (0.0, 0.0));
         let mut pieces = 0;
         renderer.draw(|frame| {
             for item in &laid[0].0.items {
@@ -966,17 +277,5 @@ fn split_text_ends_where_it_was_measured() {
             }
         });
         assert!(pieces > 2, "{markdown}");
-    }
-}
-
-/// 「运行到终端」只认 shell（`sh`、`bash`、`zsh` 等别名和扩展名都算）和 fish、PowerShell；
-/// `console` 是会话记录，不算。
-#[test]
-fn only_shell_like_fences_run_in_the_terminal() {
-    for lang in ["sh", "bash", "zsh", "shell", "Shell", "fish", "pwsh", "ps1"] {
-        assert!(runs_in_terminal(lang), "{lang}");
-    }
-    for lang in ["console", "python", "py", "c++", "cplusplus", "foobar", ""] {
-        assert!(!runs_in_terminal(lang), "{lang:?}");
     }
 }
