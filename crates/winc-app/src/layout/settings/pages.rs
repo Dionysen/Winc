@@ -300,7 +300,6 @@ impl SettingsPage {
                         S::MarkdownHeadingUnderline,
                         S::MarkdownTableBleed,
                         S::MarkdownCodeBlockBorder,
-                        S::MarkdownTableLineColor,
                         S::MarkdownFrontVertical,
                     ],
                 ),
@@ -592,7 +591,6 @@ impl Setting {
             | S::MarkdownHeadingUnderline
             | S::MarkdownTableBleed
             | S::MarkdownCodeBlockBorder
-            | S::MarkdownTableLineColor
             | S::MarkdownFrontVertical
             | S::TextWidth
             | S::MarkdownLineNumbers

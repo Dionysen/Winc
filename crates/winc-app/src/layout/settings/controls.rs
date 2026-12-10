@@ -13,7 +13,6 @@ impl Setting {
                 | Setting::EditorRulers
                 | Setting::FilesExclude
                 | Setting::AiHeader(_)
-                | Setting::MarkdownTableLineColor
         ) || self.is_ai_text()
             || self.is_markdown_image()
     }
@@ -174,8 +173,7 @@ impl Setting {
             | Setting::AiModel
             | Setting::AiReasoningEffort
             | Setting::AiApiKey
-            | Setting::AiHeader(_)
-            | Setting::MarkdownTableLineColor => SettingControl::Command,
+            | Setting::AiHeader(_) => SettingControl::Command,
             Setting::SkipOnSave
             | Setting::Language
             | Setting::BackgroundImage

@@ -712,8 +712,6 @@ pub struct Cx<'a, 'f> {
     pub table_radius: f32,
     /// 代码块是否描一道边框（颜色取 `colors.table_line`）。
     pub code_block_border: bool,
-    /// 表格列间竖线的颜色；`None` 时用 `colors.table_line`。
-    pub table_column_line: Option<Color>,
     /// 表格是否画出列间竖线（完整网格）。
     pub table_lines: bool,
     /// 一、二级标题下方是否画一道横线。

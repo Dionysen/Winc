@@ -228,7 +228,6 @@ pub struct Config {
     pub markdown_code_block_border: Option<bool>,
     /// 表格列间竖线的颜色（`#RRGGBB`）；未设置时用主题推出的淡色，见
     /// [`Colors::table_line`]。只影响竖线，外框与行间横线不跟。
-    pub markdown_table_line_color: Option<HexColor>,
     /// front matter 的表格是否竖向排列（每行一对「键 | 值」），默认为否：各键排成表头。
     pub markdown_front_vertical: Option<bool>,
     /// Markdown 预览是否显示行号，默认为是：可编辑的预览在左侧写原文行号，其余预览在代码块中
@@ -1000,32 +999,6 @@ impl BackgroundFit {
         BackgroundFit::Stretch,
         BackgroundFit::Tile,
     ];
-}
-
-/// `#RRGGBB` 形式的颜色设置值。
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct HexColor([u8; 3]);
-
-impl HexColor {
-    /// 解析 `#RRGGBB` 或 `RRGGBB`（不区分大小写）。
-    pub fn parse(text: &str) -> Option<HexColor> {
-        let digits = text.trim().strip_prefix('#').unwrap_or(text.trim());
-        if digits.len() != 6 || !digits.bytes().all(|b| b.is_ascii_hexdigit()) {
-            return None;
-        }
-        let byte = |i: usize| u8::from_str_radix(&digits[i..i + 2], 16).ok();
-        Some(HexColor([byte(0)?, byte(2)?, byte(4)?]))
-    }
-
-    /// 写回配置时的写法：`#rrggbb`。
-    pub fn hex(self) -> String {
-        format!("#{:02x}{:02x}{:02x}", self.0[0], self.0[1], self.0[2])
-    }
-
-    /// 红、绿、蓝三个分量（0–255）。
-    pub fn rgb(self) -> [u8; 3] {
-        self.0
-    }
 }
 
 /// 配色方案的选择。

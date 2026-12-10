@@ -62,7 +62,6 @@ config-outline-position-invalid = { $name } must be sidebar, bottom, or right an
 config-language-invalid = { $name } must be auto, zh-CN, or en-US; ignored
 config-not-integer = { $name } should be an integer (currently { $value }); ignored
 config-not-string = { $name } should be a string; ignored
-config-color-invalid = { $name } should be a color like `#RRGGBB`; ignored
 config-not-string-or-array = { $name } should be a string or an array of strings; ignored
 config-terminal-position-invalid = { $name } should be "bottom" or "right"; ignored
 config-title-bar-style-invalid = { $name } should be "custom" or "native"; ignored
