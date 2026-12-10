@@ -531,9 +531,16 @@ fn block_markers_take_effect_after_a_space() {
         let y = caret_screen_y(&app);
         app.run(winc_editor::Command::Insert(" ".into()));
         settle(&mut app);
-        // 成为列表项、引用之后记号不再按文字显示，光标仍在同一行上；标题在光标位于开头时
-        // 显示 `#`，字号随之变大。
-        if marker != "#" {
+        // 成为列表项之后记号不再按文字显示，光标仍在同一行上；标题在光标位于开头时显示 `#`，
+        // 字号随之变大；引用在上下各多出一段段间距，文字整体下移（见 `Cx::quote`）。
+        if marker == ">" {
+            let parsed = app.preview.markdown.parsed.clone().unwrap();
+            let quote = |b: &winc_preview::markdown::Block| {
+                matches!(b, winc_preview::markdown::Block::Quote(None, _))
+            };
+            assert!(parsed.blocks.iter().any(quote));
+            assert!(!shown(&app).contains(marker), "{marker}：{}", shown(&app));
+        } else if marker != "#" {
             assert!(!shown(&app).contains(marker), "{marker}：{}", shown(&app));
             assert!((caret_screen_y(&app) - y).abs() < 4.0, "{marker}");
         } else {
