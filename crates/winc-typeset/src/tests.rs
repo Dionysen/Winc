@@ -16,7 +16,15 @@ fn lay(markdown: &str, width: f32) -> Vec<(Out, f32)> {
 /// 同 [`lay`]，图片按网址在 `images` 中查找。
 fn lay_with(markdown: &str, width: f32, images: &HashMap<PathBuf, ImageSlot>) -> Vec<(Out, f32)> {
     let mut renderer = Renderer::offscreen(800.0, 600.0, 1.0, Color::hex(0xffffff)).unwrap();
-    lay_in(&mut renderer, markdown, width, images, (0.0, 0.0), &|_| {})
+    lay_in(
+        &mut renderer,
+        markdown,
+        width,
+        images,
+        (0.0, 0.0),
+        Default::default(),
+        &|_| {},
+    )
 }
 
 /// 同 [`lay_with`]，用 `renderer` 的字体排版。
@@ -26,9 +34,10 @@ fn lay_in(
     width: f32,
     images: &HashMap<PathBuf, ImageSlot>,
     bleed: (f32, f32),
+    options: winc_preview::markdown::Options,
     tweak: &dyn Fn(&mut Cx<'_, '_>),
 ) -> Vec<(Out, f32)> {
-    let parsed = winc_preview::markdown::parse(markdown);
+    let parsed = winc_preview::markdown::parse_with(markdown, options);
     let toggled = HashSet::new();
     let mut memo = Memo::default();
     let mut laid = Vec::new();
@@ -164,6 +173,7 @@ fn text_items_end_where_they_are_drawn() {
             width,
             &HashMap::new(),
             (0.0, 0.0),
+            Default::default(),
             &|_| {},
         );
         renderer.draw(|frame| {
@@ -206,6 +216,7 @@ fn punctuation_follows_the_whole_sentence_across_styles() {
             600.0,
             &HashMap::new(),
             (0.0, 0.0),
+            Default::default(),
             &|_| {},
         );
         renderer.draw(|frame| {
@@ -290,6 +301,60 @@ fn code_blocks_keep_their_text_and_are_highlighted() {
     assert!(texts(out).iter().any(|t| t.2 == TOKEN));
 }
 
+/// front matter 竖排时，键那一列和横向模式的键那一行一样：铺表头底色、文字加粗。
+#[test]
+fn vertical_front_matter_keys_look_like_the_header() {
+    let colors = Colors::new(TEXT, Color::hex(0x808080), Color::hex(0x3574f0), false);
+    let laid = |vertical: bool| {
+        let mut renderer = Renderer::offscreen(800.0, 600.0, 1.0, Color::hex(0xffffff)).unwrap();
+        let options = winc_preview::markdown::Options {
+            front_vertical: vertical,
+            ..Default::default()
+        };
+        lay_in(
+            &mut renderer,
+            "---\ntitle: 标题\ndate: 2025\n---\n",
+            600.0,
+            &HashMap::new(),
+            (0.0, 0.0),
+            options,
+            &|_| {},
+        )
+    };
+    // 表头底色：横向盖住整个表头行，竖排盖住第一列。
+    let band = |out: &Out| {
+        out.items.iter().find_map(|item| match item {
+            Item::Corners { rect, color, .. } if *color == colors.table_head => Some(*rect),
+            _ => None,
+        })
+    };
+    let horizontal = laid(false);
+    let wide = band(&horizontal[0].0).expect("横向的表头行铺底色");
+    let vertical = laid(true);
+    let narrow = band(&vertical[0].0).expect("竖排的表头列铺底色");
+    assert!(
+        narrow.w < wide.w && narrow.h > wide.h,
+        "{narrow:?} {wide:?}"
+    );
+    // 键加粗：竖排的第一列比第二列重。
+    let weight = |out: &Out| {
+        out.items
+            .iter()
+            .filter_map(|item| match item {
+                Item::Text { x, font, .. } => Some((*x, font.weight)),
+                _ => None,
+            })
+            .collect::<Vec<_>>()
+    };
+    let weights = weight(&vertical[0].0);
+    let (left, right) = (
+        weights.iter().min_by(|a, b| a.0.total_cmp(&b.0)),
+        weights.iter().max_by(|a, b| a.0.total_cmp(&b.0)),
+    );
+    let (left, right) = (left.unwrap(), right.unwrap());
+    assert!(left.1 > right.1, "键应比值重：{weights:?}");
+}
+
 /// 代码块描一圈 1px 的边框，颜色与表格的内部分割线相同；关掉开关后不再描。
 #[test]
 fn code_block_border_follows_its_switch() {
@@ -302,6 +367,7 @@ fn code_block_border_follows_its_switch() {
             600.0,
             &HashMap::new(),
             (0.0, 0.0),
+            Default::default(),
             &|cx| cx.code_block_border = on,
         );
         laid[0].0.items.iter().find_map(|item| match item {
@@ -323,6 +389,7 @@ fn style_settings_change_code_and_inline_radii() {
         600.0,
         &images,
         (0.0, 0.0),
+        Default::default(),
         &|_| {},
     );
     let default_inline = laid[0].0.items.iter().find_map(|item| match item {
@@ -743,6 +810,7 @@ fn split_text_ends_where_it_was_measured() {
             150.0,
             &HashMap::new(),
             (0.0, 0.0),
+            Default::default(),
             &|_| {},
         );
         let mut pieces = 0;

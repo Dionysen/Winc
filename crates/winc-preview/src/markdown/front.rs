@@ -1,12 +1,12 @@
 //! 文件开头的 YAML front matter（`---` 之间的「键: 值」）：按 GFM 显示成一张表，表头是各个键，
 //! 第二行是各个值。
 
-use super::{Align, Block, Inline, Style};
+use super::{Align, Block, Inline, Style, TableHead};
 
 /// 把每行都是「键: 值」的 front matter 排成一张表格；有不支持的行时返回 `None`。
 ///
-/// 横向时键读成表头、值读成第二行；`vertical` 为真时每行排成「键 | 值」，没有表头。值两侧成对的
-/// 引号去掉；以 `#` 开头的行和空行跳过。
+/// 横向时键读成表头行、值读成第二行；`vertical` 为真时每行排成「键 | 值」，键那一列按表头绘制。
+/// 值两侧成对的引号去掉；以 `#` 开头的行和空行跳过。
 pub(super) fn table(text: &str, vertical: bool) -> Option<Block> {
     let mut keys = Vec::new();
     let mut values = Vec::new();
@@ -41,9 +41,13 @@ pub(super) fn table(text: &str, vertical: bool) -> Option<Block> {
                 .zip(values)
                 .map(|(k, v)| vec![k, v])
                 .collect(),
-            false,
+            TableHead::Column,
         ),
-        false => (vec![Align::None; keys.len()], vec![keys, values], true),
+        false => (
+            vec![Align::None; keys.len()],
+            vec![keys, values],
+            TableHead::Row,
+        ),
     };
     Some(Block::Table(aligns, rows, head))
 }

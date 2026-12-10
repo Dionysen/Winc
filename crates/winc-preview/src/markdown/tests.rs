@@ -457,7 +457,7 @@ fn html_tables_lists_and_pre_become_blocks() {
     let doc = parse(
         "<table>\n<tr><th>名字</th><th align=\"right\">数量</th></tr>\n<tr><td>苹果</td><td>3</td></tr>\n<tr><td>梨\n<td><b>5</b></td>\n</table>\n\n<ul>\n<li>一</li>\n<li>二\n<ol start=\"3\"><li>三</li></ol>\n</li>\n</ul>\n\n<blockquote>引用</blockquote>\n<hr>\n<pre lang=\"x\"><code class=\"language-rust\">fn a() {\n    1 &lt; 2\n}\n</code></pre>\n\n尾\n",
     );
-    let Block::Table(aligns, rows, true) = &doc.blocks[0] else {
+    let Block::Table(aligns, rows, TableHead::Row) = &doc.blocks[0] else {
         panic!("{:?}", doc.blocks[0]);
     };
     assert_eq!(aligns, &[Align::None, Align::Right]);
@@ -481,7 +481,7 @@ fn html_tables_lists_and_pre_become_blocks() {
     assert_eq!(paragraph(&doc.blocks[5]).text, "尾");
     // 没有 `<th>` 的表格没有表头；单元格里空一行写的 Markdown 接在单元格里。
     let doc = parse("<table><tr><td>\n\n**粗**\n\n</td><td>b</td></tr></table>\n");
-    let Block::Table(_, rows, false) = &doc.blocks[0] else {
+    let Block::Table(_, rows, TableHead::None) = &doc.blocks[0] else {
         panic!("{:?}", doc.blocks);
     };
     assert_eq!(rows[0][0].text, "粗");
@@ -1137,7 +1137,7 @@ date: 2025-03-11
     };
     let cell = |inline: &Inline| inline.text.clone();
     let horizontal = rows(false);
-    assert!(horizontal.1);
+    assert_eq!(horizontal.1, TableHead::Row);
     assert_eq!(
         horizontal
             .0
@@ -1150,7 +1150,7 @@ date: 2025-03-11
         ]
     );
     let vertical = rows(true);
-    assert!(!vertical.1, "竖排没有表头");
+    assert_eq!(vertical.1, TableHead::Column, "竖排的键列是表头");
     assert_eq!(
         vertical
             .0

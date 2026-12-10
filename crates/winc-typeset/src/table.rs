@@ -8,7 +8,7 @@ impl Cx<'_, '_> {
         &mut self,
         aligns: &[Align],
         rows: &[Vec<Inline>],
-        head: bool,
+        head: TableHead,
         x: f32,
         y: f32,
         width: f32,
@@ -34,9 +34,15 @@ impl Cx<'_, '_> {
         }
         let line = self.line_height;
         let radius = self.table_radius;
-        let para = |header: bool, col: usize| Para {
+        // 表头在第一行或第一列：表头的单元格加粗，并铺一层底色。
+        let header = |row: usize, col: usize| match head {
+            TableHead::None => false,
+            TableHead::Row => row == 0,
+            TableHead::Column => col == 0,
+        };
+        let para = |bold: bool, col: usize| Para {
             size: base,
-            bold: header,
+            bold,
             color: env.color,
             line,
             align: aligns.get(col).copied().unwrap_or(Align::None),
@@ -54,8 +60,7 @@ impl Cx<'_, '_> {
                 descent: m.descent,
             }
         };
-        let (min, max) =
-            self.column_bounds(rows, cols, &live, pad_x, |r, c| para(head && r == 0, c));
+        let (min, max) = self.column_bounds(rows, cols, &live, pad_x, |r, c| para(header(r, c), c));
         let (left, right) = self.table_bleed(x);
         let widths = column_widths(&min, &max, width + left + right - 1.0);
         let total: f32 = widths.iter().sum::<f32>() + 1.0;
@@ -96,7 +101,7 @@ impl Cx<'_, '_> {
                             cell_x + pad_x,
                             top + pad_y,
                             w - pad_x * 2.0,
-                            para(head && r == 0, c),
+                            para(header(r, c), c),
                             out,
                         ),
                     };
@@ -115,7 +120,7 @@ impl Cx<'_, '_> {
             }
             let row_h = row_h.max(base * line) + pad_y * 2.0;
             // 表头铺底色（上方两角与外框同为圆角），与正文各行区分；正文各行之间只有横线。
-            if head && r == 0 {
+            if head == TableHead::Row && r == 0 {
                 out.insert(
                     start,
                     Item::Corners {
@@ -127,6 +132,17 @@ impl Cx<'_, '_> {
             }
             top += row_h;
             lines.push(top);
+        }
+        // 表头列同样铺底色：左侧两角与外框同为圆角，竖直方向贯穿整张表。
+        if head == TableHead::Column {
+            out.insert(
+                first_item,
+                Item::Corners {
+                    rect: Rect::new(x, y, widths[0], top - y + 1.0),
+                    color: self.colors.table_head,
+                    radii: [radius, 0.0, 0.0, radius],
+                },
+            );
         }
         // 边框：圆角的外框，行之间一道横线；列之间不画竖线，按单元格的内边距区分各列。
         for &line_y in &lines[1..lines.len() - 1] {

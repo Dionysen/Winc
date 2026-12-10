@@ -42,6 +42,18 @@ pub struct LeafRange {
     pub table: bool,
 }
 
+/// 表格的表头：在第一行、在第一列，或没有。
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash)]
+pub enum TableHead {
+    /// 没有表头，各行同样。
+    #[default]
+    None,
+    /// 第一行是表头。
+    Row,
+    /// 第一列是表头：键在左、值在右的竖排（见 `front`）。
+    Column,
+}
+
 /// 段落和列表项中单个换行（软换行）的显示方式；标题、表格中总是按空格连接。
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash)]
 pub enum SoftBreaks {
@@ -332,9 +344,9 @@ pub enum Block {
     Quote(Option<Alert>, Vec<Block>),
     /// 列表：有序列表的起始编号，无序列表为 `None`。
     List(Option<u64>, Vec<Item>),
-    /// 表格：各列的对齐方式、各行单元格、第一行是不是表头（Markdown 的表格总是，HTML 写的
-    /// 看第一行是不是 `<th>`）。
-    Table(Vec<Align>, Vec<Vec<Inline>>, bool),
+    /// 表格：各列的对齐方式、各行单元格、表头在哪（Markdown 的表格在第一行，HTML 写的看第一行
+    /// 是不是 `<th>`，front matter 竖排在第一列）。
+    Table(Vec<Align>, Vec<Vec<Inline>>, TableHead),
     /// 单独成行的公式（`$$…$$`、```` ```math ````）：LaTeX 原文（见 [`math`]）和公式在原文中的
     /// 起点（字节偏移，解析完成后相对所在的顶层块）。
     Math(String, usize),
@@ -1225,6 +1237,10 @@ impl Builder<'_> {
             TagEnd::Table => {
                 self.finish_inline();
                 if let Some(Container::Table(aligns, rows, _, head)) = self.stack.pop() {
+                    let head = match head {
+                        true => TableHead::Row,
+                        false => TableHead::None,
+                    };
                     self.push_block(Block::Table(aligns, rows, head));
                 }
             }
