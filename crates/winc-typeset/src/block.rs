@@ -44,7 +44,9 @@ impl Cx<'_, '_> {
         flow
     }
 
-    /// 排一段引用：左侧一道竖线，内容缩进；`alert` 不为 `None` 时是提示块，竖线和标题用其颜色。
+    /// 排一段引用：左侧一道竖线，内容缩进。
+    ///
+    /// `alert` 不为 `None` 时是提示块，按 Inimark 的样式排成一张卡片，见 [`Cx::alert`]。
     #[allow(clippy::too_many_arguments)]
     pub(super) fn quote(
         &mut self,
@@ -56,56 +58,142 @@ impl Cx<'_, '_> {
         env: Env,
         out: &mut Out,
     ) -> Flow {
+        if let Some(alert) = alert {
+            return self.alert(alert, blocks, x, y, width, env, out);
+        }
         let base = self.base;
-        let para = self.body_para(env);
         let bar = (base * 0.25).round();
         let inner = x + bar + base;
         let room = (width - bar - base).max(1.0);
-        let (bar_color, env) = match alert {
-            Some(alert) => (Colors::alert(self.dark, alert), env),
-            None => (
-                self.colors.border,
-                Env {
-                    color: self.colors.muted,
-                    ..env
-                },
-            ),
+        let env = Env {
+            color: self.colors.muted,
+            ..env
         };
-        let mut top = y;
-        if let Some(alert) = alert {
-            let title = match alert {
-                Alert::Note => "Note",
-                Alert::Tip => "Tip",
-                Alert::Important => "Important",
-                Alert::Warning => "Warning",
-                Alert::Caution => "Caution",
-            };
-            let inline = Inline {
-                text: title.to_owned(),
-                runs: vec![winc_preview::markdown::Run {
-                    end: title.len(),
-                    style: Style::default(),
-                }],
-                ..Inline::default()
-            };
-            let para = Para {
-                bold: true,
-                color: bar_color,
-                ..para
-            };
-            let flow = self.flow(&inline, inner, top, room, para, &mut out.items);
-            top += flow.height + base * 0.25;
-        }
-        let flow = self.blocks(blocks, inner, top, room, env, out);
-        let height = top + flow.height - y;
+        let flow = self.blocks(blocks, inner, y, room, env, out);
+        let height = flow.height;
         out.items.push(Item::Fill {
             rect: Rect::new(x, y, bar, height),
-            color: bar_color,
+            color: self.colors.border,
             radius: 0.0,
         });
         Flow {
             height,
             first_baseline: flow.first_baseline,
+        }
+    }
+
+    /// 排一个提示块（`> [!NOTE]` 这类）：与 Inimark 网页版一致的一整块卡片。
+    ///
+    /// 提示色 14% 的底色、4 逻辑像素圆角，没有边框和竖条；左上角是 1.25 字号大小的图标与同色
+    /// 粗体标题，正文在下一行、占满整张卡片，用正文颜色。
+    fn alert(
+        &mut self,
+        alert: Alert,
+        blocks: &[Block],
+        x: f32,
+        y: f32,
+        width: f32,
+        env: Env,
+        out: &mut Out,
+    ) -> Flow {
+        let base = self.base;
+        let color = Colors::alert(alert);
+        let title = Colors::alert_title(alert);
+        // 版式取自 Inimark 的 `.md-alert`：内边距上 0.78em、左右 1em、下 0.82em。
+        let pad_x = base;
+        let pad_top = (base * 0.78).round();
+        let pad_bottom = (base * 0.82).round();
+        let icon = (base * 1.25).round();
+        let gap = (base * 0.5).round();
+        let bg_at = out.items.len();
+        // 标题：0.9em、加粗、行高 1.35，在图标那一行里竖直居中。
+        let title_size = base * 0.9;
+        let inline = Inline {
+            text: title.to_owned(),
+            runs: vec![winc_preview::markdown::Run {
+                end: title.len(),
+                style: Style::default(),
+            }],
+            ..Inline::default()
+        };
+        let line = 1.35;
+        let title_top = y + pad_top + (icon - title_size * line).max(0.0) / 2.0;
+        let para = Para {
+            size: title_size,
+            bold: true,
+            color,
+            line,
+            align: Align::None,
+        };
+        let text_x = x + pad_x + icon + gap;
+        let flow = self.flow(
+            &inline,
+            text_x,
+            title_top,
+            (width - pad_x * 2.0 - icon - gap).max(1.0),
+            para,
+            &mut out.items,
+        );
+        self.alert_icon(alert, x + pad_x, y + pad_top, icon, color, &mut out.items);
+        // 正文占满整张卡片，行距同正文；没有上下边距，卡片的内边距就是它与边缘的距离。
+        let top = y + pad_top + icon.max(title_size * line) + gap;
+        let env = Env {
+            color: self.colors.text,
+            ..env
+        };
+        let body = self.blocks(
+            blocks,
+            x + pad_x,
+            top,
+            (width - pad_x * 2.0).max(1.0),
+            env,
+            out,
+        );
+        let height = top + body.height + pad_bottom - y;
+        out.items.insert(
+            bg_at,
+            Item::Fill {
+                rect: Rect::new(x, y, width, height),
+                color: color.alpha(0.14),
+                radius: 4.0,
+            },
+        );
+        Flow {
+            height,
+            first_baseline: flow.first_baseline.or(body.first_baseline),
+        }
+    }
+
+    /// 在 `(x, y)` 排边长 `size` 的提示块图标。
+    ///
+    /// 图标是 24×24 坐标里的若干梯形（见 [`alert_icon`]），逐个填成凸多边形；同一颜色不透明，
+    /// 相邻梯形共用边也不会露出缝。
+    fn alert_icon(
+        &mut self,
+        alert: Alert,
+        x: f32,
+        y: f32,
+        size: f32,
+        color: Color,
+        out: &mut Vec<Item>,
+    ) {
+        let scale = size / 24.0;
+        for quad in alert_icon::for_alert(alert) {
+            let points: Vec<(f32, f32)> = quad
+                .iter()
+                .map(|&(px, py)| (x + px * scale, y + py * scale))
+                .collect();
+            let (left, top) = points
+                .iter()
+                .fold((f32::MAX, f32::MAX), |(l, t), p| (l.min(p.0), t.min(p.1)));
+            let (right, bottom) = points
+                .iter()
+                .fold((f32::MIN, f32::MIN), |(r, b), p| (r.max(p.0), b.max(p.1)));
+            out.push(Item::Polygon {
+                rect: Rect::new(left, top, right - left, bottom - top),
+                points: points.into(),
+                color,
+            });
         }
     }
 

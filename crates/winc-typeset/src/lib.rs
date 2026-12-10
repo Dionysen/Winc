@@ -40,6 +40,7 @@ pub enum ImageSlot {
     Failed,
 }
 
+mod alert_icon;
 mod block;
 mod code;
 mod diagram;
@@ -639,16 +640,26 @@ impl Colors {
         }
     }
 
-    /// 提示块（`[!NOTE]` 这类）的竖条和标题颜色，按种类区分。
-    fn alert(dark: bool, alert: Alert) -> Color {
-        let (light, night) = match alert {
-            Alert::Note => (0x0969da, 0x4493f8),
-            Alert::Tip => (0x1a7f37, 0x3fb950),
-            Alert::Important => (0x8250df, 0xab7df8),
-            Alert::Warning => (0x9a6700, 0xd29922),
-            Alert::Caution => (0xd1242f, 0xf85149),
-        };
-        Color::hex(if dark { night } else { light })
+    /// 提示块（`[!NOTE]` 这类）的底色、图标和标题颜色，按种类区分。
+    ///
+    /// 取自 Inimark 网页版的配色（Material A-tones），与深浅色主题无关；`[!CAUTION]` 与它一样按
+    /// `[!WARNING]` 绘制。
+    pub(crate) fn alert(alert: Alert) -> Color {
+        Color::hex(match alert {
+            Alert::Note => 0x448aff,
+            Alert::Tip | Alert::Important => 0x00bfa5,
+            Alert::Warning | Alert::Caution => 0xff9100,
+        })
+    }
+
+    /// 提示块标题的文字：固定用英文，与 Inimark 一致。
+    pub(crate) fn alert_title(alert: Alert) -> &'static str {
+        match alert {
+            Alert::Note => "Note",
+            Alert::Tip => "Tip",
+            Alert::Important => "Important",
+            Alert::Warning | Alert::Caution => "Warning",
+        }
     }
 }
 
