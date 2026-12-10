@@ -1383,15 +1383,15 @@ fn markdown_front_vertical_round_trip() {
 /// `ui.windowMargin` 与 `ui.panelGap` 读 0–16 的逻辑像素，超出的值报告并忽略。
 #[test]
 fn island_spacing_round_trip() {
-    let (config, problems) = Config::parse(r#"{"ui":{"windowMargin":12,"panelGap":0}}"#);
+    let (config, problems) = Config::parse(r#"{"ui":{"windowMargin":12,"panelGap":1}}"#);
     assert!(problems.is_empty(), "{problems:?}");
     assert_eq!(config.ui_window_margin, Some(12.0));
-    assert_eq!(config.ui_panel_gap, Some(0.0));
+    assert_eq!(config.ui_panel_gap, Some(1.0));
     let saved = config.to_json();
     assert!(saved.contains(r#""windowMargin": 12"#), "{saved}");
-    assert!(saved.contains(r#""panelGap": 0"#), "{saved}");
+    assert!(saved.contains(r#""panelGap": 1"#), "{saved}");
     assert_eq!(Config::parse(&saved), (config, Vec::new()));
-    for bad in ["-1", "17"] {
+    for bad in ["0", "-1", "17"] {
         let text = format!(r#"{{"ui":{{"windowMargin":{bad},"panelGap":{bad}}}}}"#);
         let (config, problems) = Config::parse(&text);
         assert_eq!(config.ui_window_margin, None, "{bad:?}");

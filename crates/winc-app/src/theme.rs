@@ -697,6 +697,9 @@ pub const DEFAULT_ISLAND_MARGIN: f32 = 6.0;
 /// 卡片之间的间距（逻辑像素）的默认值，可用设置 `ui.panelGap` 调整；拖动调整侧栏宽度的分隔条
 /// 也占这么宽。
 pub const DEFAULT_ISLAND_GAP: f32 = 6.0;
+/// 区块之间的分隔条两侧各放宽的可拖动范围（逻辑像素，取自调参）：间距调到最小时分隔条只有 1
+/// 像素宽，放宽到 9 像素才好抓；与窗格分栏的拖动范围相同。
+pub const DIVIDER_GRIP: f32 = 4.0;
 
 /// 顶栏下边缘的纵坐标：卡片上方的留白 `margin` 加顶栏高度。
 pub fn top_bar_end(margin: f32) -> f32 {

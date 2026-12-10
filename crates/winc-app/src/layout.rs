@@ -29,6 +29,20 @@ pub use workspace::panel::*;
 pub use workspace::sidebar::*;
 pub use wrap::wrap_text;
 
+/// 返回区块之间分隔条 `rect` 两侧各放宽 [`DIVIDER_GRIP`] 后的可拖动范围。
+///
+/// 间距可以调到 1 像素，分隔条本身细得抓不住；判断是否拖到分隔条、能否改变宽度都用这个范围。
+/// 分隔条横跨整个方向，沿它自身方向放宽一些不会盖住别的东西。
+pub fn divider_grip(rect: Rect) -> Rect {
+    let grip = DIVIDER_GRIP;
+    Rect::new(
+        rect.x - grip,
+        rect.y - grip,
+        rect.w + grip * 2.0,
+        rect.h + grip * 2.0,
+    )
+}
+
 /// 窗口各主要区域的矩形，由 [`Layout::compute`] 生成。
 #[derive(Debug, Clone, Copy, Default)]
 pub struct Layout {
