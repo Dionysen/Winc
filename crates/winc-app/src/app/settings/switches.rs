@@ -61,6 +61,7 @@ impl App {
             }
             Setting::MarkdownTableBleed => self.markdown_table_bleed_on(),
             Setting::MarkdownCodeBlockBorder => self.markdown_code_block_border_on(),
+            Setting::MarkdownFrontVertical => self.markdown_front_vertical_on(),
             Setting::MarkdownLineNumbers => self.config.markdown_line_numbers != Some(false),
             Setting::MarkdownStrictBreaks => self.config.markdown_strict_breaks == Some(true),
             Setting::MarkdownOutline => self.config.markdown_outline != Some(false),
@@ -199,6 +200,7 @@ impl App {
             Setting::MarkdownHeadingUnderline => self.config.markdown_heading_underline = Some(on),
             Setting::MarkdownTableBleed => self.config.markdown_table_bleed = Some(on),
             Setting::MarkdownCodeBlockBorder => self.config.markdown_code_block_border = Some(on),
+            Setting::MarkdownFrontVertical => self.config.markdown_front_vertical = Some(on),
             Setting::MarkdownLineNumbers => self.config.markdown_line_numbers = Some(on),
             Setting::MarkdownStrictBreaks => self.config.markdown_strict_breaks = Some(on),
             Setting::MarkdownOutline => self.config.markdown_outline = Some(on),
@@ -342,6 +344,7 @@ impl App {
                 | Setting::MarkdownHeadingUnderline
                 | Setting::MarkdownTableBleed
                 | Setting::MarkdownCodeBlockBorder
+                | Setting::MarkdownFrontVertical
         ) {
             self.relayout();
         }

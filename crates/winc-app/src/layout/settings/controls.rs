@@ -113,6 +113,7 @@ impl Setting {
             | Setting::MarkdownHeadingUnderline
             | Setting::MarkdownTableBleed
             | Setting::MarkdownCodeBlockBorder
+            | Setting::MarkdownFrontVertical
             | Setting::MarkdownLineNumbers
             | Setting::MarkdownStrictBreaks
             | Setting::MarkdownOutline

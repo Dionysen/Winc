@@ -301,6 +301,7 @@ impl SettingsPage {
                         S::MarkdownTableBleed,
                         S::MarkdownCodeBlockBorder,
                         S::MarkdownTableLineColor,
+                        S::MarkdownFrontVertical,
                     ],
                 ),
                 group(
@@ -592,6 +593,7 @@ impl Setting {
             | S::MarkdownTableBleed
             | S::MarkdownCodeBlockBorder
             | S::MarkdownTableLineColor
+            | S::MarkdownFrontVertical
             | S::TextWidth
             | S::MarkdownLineNumbers
             | S::MarkdownStrictBreaks
