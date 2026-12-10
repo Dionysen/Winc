@@ -49,7 +49,7 @@ fn blocks(blocks: &[Block], depth: usize, out: &mut String) {
                 let cells: Vec<String> = (rows.iter())
                     .map(|r| r.iter().map(inline_text).collect::<Vec<_>>().join(" | "))
                     .collect();
-                out.push_str(&format!("{pad}Table{aligns:?} head={head} {cells:?}\n"));
+                out.push_str(&format!("{pad}Table{aligns:?} head={head:?} {cells:?}\n"));
             }
             Block::Math(tex, _) => out.push_str(&format!("{pad}Math {tex:?}\n")),
             Block::Rule(_) => out.push_str(&format!("{pad}Rule\n")),
