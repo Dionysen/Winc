@@ -48,6 +48,12 @@ pub struct Config {
     ///
     /// 可用范围见 [`Config::UI_SIZE_RANGE`]。
     pub ui_size: Option<f32>,
+    /// 窗口边缘到侧栏、编辑区两张卡片的留白（逻辑像素）；未设置时为 6。可用范围见
+    /// [`Config::ISLAND_SPACING_RANGE`]。
+    pub ui_window_margin: Option<f32>,
+    /// 卡片之间的间距（逻辑像素）：侧栏与编辑区、编辑区与终端/提交面板，也是拖动侧栏的分隔条
+    /// 宽度；未设置时为 6。可用范围见 [`Config::ISLAND_SPACING_RANGE`]。
+    pub ui_panel_gap: Option<f32>,
     /// 界面缩放（百分比）：整个窗口（界面、编辑区和终端）按此比例放大或缩小，叠加在系统的
     /// 显示缩放之上。
     ///
@@ -1030,6 +1036,10 @@ impl Config {
     pub const MARKDOWN_BLOCK_SPACING_RANGE: std::ops::RangeInclusive<f32> = 0.0..=3.0;
     /// Markdown 预览圆角（逻辑像素）的合法范围；超出的值在读入时忽略并报告。
     pub const MARKDOWN_RADIUS_RANGE: std::ops::RangeInclusive<f32> = 0.0..=32.0;
+    /// 窗口边距与卡片间距（逻辑像素）的合法范围；超出的值在读入时忽略并报告。
+    ///
+    /// 上限 16：再宽时侧栏与编辑区被推得很远，一屏放不下多少内容。
+    pub const ISLAND_SPACING_RANGE: std::ops::RangeInclusive<f32> = 0.0..=16.0;
     /// Markdown 预览正文行高与字号之比的默认值。
     pub const MARKDOWN_LINE_HEIGHT: f32 = 1.5;
     /// Markdown 预览默认块间距倍率的默认值。

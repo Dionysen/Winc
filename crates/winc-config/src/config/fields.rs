@@ -172,6 +172,24 @@ const UI: &[Field] = &[
     bool_field!("animations", ui_animations),
     bool_field!("expandLongNames", ui_expand_long_names),
     Field {
+        key: "windowMargin",
+        read: |config, value, name, problems| {
+            let label = t!("config-label-window-margin");
+            config.ui_window_margin =
+                read_number(value, name, Config::ISLAND_SPACING_RANGE, label, problems)
+        },
+        write: |config| config.ui_window_margin.map(number),
+    },
+    Field {
+        key: "panelGap",
+        read: |config, value, name, problems| {
+            let label = t!("config-label-panel-gap");
+            config.ui_panel_gap =
+                read_number(value, name, Config::ISLAND_SPACING_RANGE, label, problems)
+        },
+        write: |config| config.ui_panel_gap.map(number),
+    },
+    Field {
         key: "size",
         read: |config, value, name, problems| {
             let label = t!("config-label-font-size");

@@ -73,8 +73,8 @@ impl App {
         if !self.window.controls || self.window.fullscreen {
             return;
         }
-        let top = ISLAND_MARGIN + (TOP_BAR - BUTTON) / 2.0;
-        let right = l.window.right() - ISLAND_MARGIN - 6.0;
+        let top = l.margin + (TOP_BAR - BUTTON) / 2.0;
+        let right = l.window.right() - l.margin - 6.0;
         l.controls = Rect::new(right - WINDOW_CONTROLS_W, top, WINDOW_CONTROLS_W, BUTTON);
         let end = l.controls.x - TAB_GAP;
         if l.tabs.right() > end {

@@ -88,7 +88,7 @@ fn verify_caption_controls(app: &App) {
     use crate::app::input::touch::WindowTouch;
     let controls = app.caption_controls();
     let size = app.layout.window;
-    for y in (0..TOP_BAR_END as usize).step_by(2) {
+    for y in (0..app.layout.top_bar_end as usize).step_by(2) {
         for x in (0..size.w as usize).step_by(2) {
             let (x, y) = (x as f32 + 0.5, y as f32 + 0.5);
             // 系统命中测试先判断窗口边缘、后判断控件（`WindowHitTest::hit`），边缘处无须检查。
@@ -257,7 +257,7 @@ fn touch_title_bar_starts_on_contact_without_scrolling_or_long_press() {
     app.relayout();
     paint(&mut app);
     let x = app.layout.window.w / 2.0;
-    let y = ISLAND_MARGIN + TOP_BAR / 2.0;
+    let y = app.layout.margin + TOP_BAR / 2.0;
     assert_eq!(
         app.touch_window_at(x, y),
         Some(crate::app::input::touch::WindowTouch::Move)
@@ -309,7 +309,7 @@ fn native_touch_caption_matches_application_targets() {
                 );
             }
         }
-        for y in (0..TOP_BAR_END as usize).step_by(2) {
+        for y in (0..app.layout.top_bar_end as usize).step_by(2) {
             for x in (0..size.w as usize).step_by(2) {
                 let (x, y) = (x as f32 + 0.5, y as f32 + 0.5);
                 let hit = native.hit(x * zoom, y * zoom, size.w * zoom, size.h * zoom, false);

@@ -354,6 +354,20 @@ impl App {
     /// 重新计算各区域的矩形。
     ///
     /// 窗口尺寸、面板宽度、标签或预览状态变化后调用；面板跟着焦点关闭也在这一步完成。
+    /// 窗口边缘到卡片的留白（`ui.windowMargin`，默认为 6）。
+    pub(in crate::app) fn island_margin(&self) -> f32 {
+        self.config
+            .ui_window_margin
+            .unwrap_or(crate::theme::DEFAULT_ISLAND_MARGIN)
+    }
+
+    /// 卡片之间的间距（`ui.panelGap`，默认为 6）。
+    pub(in crate::app) fn island_gap(&self) -> f32 {
+        self.config
+            .ui_panel_gap
+            .unwrap_or(crate::theme::DEFAULT_ISLAND_GAP)
+    }
+
     pub(crate) fn relayout(&mut self) {
         self.sync_editor_terminal_focus();
         self.track_recent_tabs();
@@ -398,7 +412,7 @@ impl App {
         let status_height = if self.status_bar_shown() || self.vim_prompt_open() {
             STATUS_HEIGHT
         } else {
-            ISLAND_MARGIN
+            self.island_margin()
         };
         let rows = match (
             self.bars.find.open && self.editor.active.is_some(),
@@ -411,8 +425,13 @@ impl App {
         // ⌘P 面板高度随结果数变化：至少一行（显示「正在整理文件…」「没有匹配」），最多
         // `PICKER_MAX_ROWS` 行，且不能延伸到状态栏。
         let picker_rows = if self.overlays.picker.open {
-            let room =
-                (h - status_height - TOP_BAR_END - BAR_HEIGHT - 2.0 * PICKER_PAD - 16.0).max(0.0);
+            let room = (h
+                - status_height
+                - crate::theme::top_bar_end(self.island_margin())
+                - BAR_HEIGHT
+                - 2.0 * PICKER_PAD
+                - 16.0)
+                .max(0.0);
             let most = ((room / PICKER_ROW).floor() as usize).clamp(1, PICKER_MAX_ROWS);
             self.overlays.picker.hits.len().clamp(1, most)
         } else {
@@ -428,6 +447,8 @@ impl App {
             picker_rows,
             self.gutter_width(),
             status_height,
+            self.island_margin(),
+            self.island_gap(),
         );
         // 缩略图的行高取整到物理像素，行与行之间不出现半个像素的接缝；至少两个物理像素，微缩
         // 字形才有笔画可见。
@@ -687,10 +708,11 @@ impl App {
                 Rect::default(),
             );
         }
+        let card_gap = self.layout.gap;
         let l = &mut self.layout;
-        let gap = if shown < 1.0 { 0.0 } else { ISLAND_GAP };
+        let gap = if shown < 1.0 { 0.0 } else { card_gap };
         let (card, divider) = if right {
-            let room = l.editor.w - terminal::EDITOR_MIN_WIDTH - ISLAND_GAP;
+            let room = l.editor.w - terminal::EDITOR_MIN_WIDTH - card_gap;
             if room < terminal::MIN_WIDTH {
                 return (Rect::default(), Rect::default());
             }
@@ -699,7 +721,7 @@ impl App {
                 _ => terminal::DEFAULT_WIDTH,
             };
             let w = w.clamp(terminal::MIN_WIDTH, room);
-            let shrink = ((w + ISLAND_GAP) * shown).round();
+            let shrink = ((w + card_gap) * shown).round();
             for rect in [&mut l.top_bar, &mut l.tabs, &mut l.editor, &mut l.text] {
                 rect.w = (rect.w - shrink).max(0.0);
             }
@@ -708,11 +730,11 @@ impl App {
             let top = l.top_bar.y;
             let h = l.editor.bottom() - top;
             (
-                Rect::new(l.editor.right() + ISLAND_GAP, top, w, h),
+                Rect::new(l.editor.right() + card_gap, top, w, h),
                 Rect::new(l.editor.right(), top, gap, h),
             )
         } else {
-            let room = l.editor.h - terminal::EDITOR_MIN - ISLAND_GAP;
+            let room = l.editor.h - terminal::EDITOR_MIN - card_gap;
             if room < terminal::MIN_HEIGHT {
                 return (Rect::default(), Rect::default());
             }
@@ -721,12 +743,12 @@ impl App {
                 _ => terminal::DEFAULT_HEIGHT,
             };
             let h = h.clamp(terminal::MIN_HEIGHT, room);
-            let shrink = ((h + ISLAND_GAP) * shown).round();
+            let shrink = ((h + card_gap) * shown).round();
             for rect in [&mut l.editor, &mut l.gutter, &mut l.text] {
                 rect.h = (rect.h - shrink).max(0.0);
             }
             (
-                Rect::new(l.editor.x, l.editor.bottom() + ISLAND_GAP, l.editor.w, h),
+                Rect::new(l.editor.x, l.editor.bottom() + card_gap, l.editor.w, h),
                 Rect::new(l.editor.x, l.editor.bottom(), l.editor.w, gap),
             )
         };
@@ -754,11 +776,12 @@ impl App {
     fn place_full_terminal(&mut self, column: Rect, shown: f32, right: bool) -> Rect {
         let l = &mut self.layout;
         let slide = 1.0 - shown;
+        let card_gap = l.gap;
         let card = if right {
-            let dx = ((column.w + ISLAND_GAP) * slide).round();
+            let dx = ((column.w + card_gap) * slide).round();
             Rect::new(column.x + dx, column.y, column.w, column.h)
         } else {
-            let dy = ((column.h + ISLAND_GAP) * slide).round();
+            let dy = ((column.h + card_gap) * slide).round();
             Rect::new(column.x, column.y + dy, column.w, column.h)
         };
         if shown < 1.0 {
