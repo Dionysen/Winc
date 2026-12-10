@@ -1053,6 +1053,11 @@ impl App {
         self.config.markdown_front_vertical == Some(true)
     }
 
+    /// 预览中是否可以用修饰键 + 滚轮调整字号（`markdown.ctrlWheelZoom`，默认为是）。
+    pub(crate) fn markdown_ctrl_wheel_zoom_on(&self) -> bool {
+        self.config.markdown_ctrl_wheel_zoom != Some(false)
+    }
+
     /// 代码块是否描一道边框（`markdown.codeBlockBorder`，默认为是）。
     pub(crate) fn markdown_code_block_border_on(&self) -> bool {
         self.config.markdown_code_block_border != Some(false)

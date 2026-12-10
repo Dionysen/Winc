@@ -296,6 +296,44 @@ fn front_matter_table_can_be_laid_out_vertically() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
+/// 预览中按住修饰键滚轮调整预览字号（`markdown.size`）；关掉设置后仍是滚动。
+#[test]
+fn modifier_wheel_resizes_the_preview_text() {
+    use winit::event::{MouseScrollDelta, TouchPhase};
+
+    let (mut app, dir) = live_doc(
+        "md-wheel-zoom",
+        "正文一行
+
+第二段
+",
+    );
+    fn body(app: &App) -> f32 {
+        crate::app::preview::markdown::laid::body_size(app)
+    }
+    let start = body(&app);
+    // 鼠标移到预览正文上：滚轮改字号而不是滚动。
+    let area = app.preview.markdown.area;
+    app.on_mouse_move(area.x + area.w / 2.0, area.y + 40.0);
+    paint(&mut app);
+    app.pointer.modifiers = command_modifiers();
+    let notch = MouseScrollDelta::LineDelta(0.0, 1.0);
+    app.on_wheel_event(notch, TouchPhase::Moved);
+    assert_eq!(body(&app), start + 1.0, "预览字号应加一档");
+    assert_eq!(app.config.markdown_size, Some(start + 1.0));
+    app.on_wheel_event(MouseScrollDelta::LineDelta(0.0, -1.0), TouchPhase::Moved);
+    // 调回「跟随编辑区字号」的默认值后清除设置。
+    assert_eq!(body(&app), start);
+    assert_eq!(app.config.markdown_size, None);
+
+    // 关掉设置：修饰键 + 滚轮退回滚动，字号不变。
+    app.config.markdown_ctrl_wheel_zoom = Some(false);
+    app.on_wheel_event(notch, TouchPhase::Moved);
+    assert_eq!(body(&app), start);
+    assert_eq!(app.config.markdown_size, None);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 /// 启动时恢复的标签和命令行打开的文件按记下的显示方式打开。
 #[test]
 fn files_opened_at_launch_use_the_remembered_mode() {

@@ -46,6 +46,24 @@ impl App {
         });
     }
 
+    /// 滚轮调预览正文的字号一档：写进 `markdown.size`（与设置页的「Markdown 字号」同一个值），
+    /// 到上下限时由提示条说明当前字号。
+    pub(in crate::app) fn step_markdown_font_size(&mut self, up: bool) {
+        use crate::app::preview::markdown::laid::body_size;
+        let before = body_size(self);
+        self.config.markdown_size = super::stepper::stepped_markdown_size(self, up);
+        let now = body_size(self);
+        if now == before {
+            let size = now.to_string();
+            self.flash(t!("settings-font-size-limit", size = size));
+            return;
+        }
+        self.save_config();
+        self.relayout();
+        let size = now.to_string();
+        self.flash(t!("settings-font-size", size = size));
+    }
+
     /// 按档位（[`ZOOM_STEPS`]）放大或缩小界面（`up` 为 `true` 时放大），`up` 为 `None` 时还原为
     /// 100%。
     ///

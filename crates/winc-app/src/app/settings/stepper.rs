@@ -23,6 +23,14 @@ pub(super) fn step(value: f32, up: bool, range: RangeInclusive<f32>) -> f32 {
     next.clamp(*range.start(), *range.end())
 }
 
+/// 预览正文的字号调一档后写进 `markdown.size` 的值；调到与「跟随编辑区字号」的默认值相同时写
+/// `None`，之后继续随编辑区字号变化。
+pub(in crate::app) fn stepped_markdown_size(app: &App, up: bool) -> Option<f32> {
+    use crate::app::preview::markdown::laid::{body_size, scaled_body_size};
+    let next = step(body_size(app), up, Config::EDITOR_SIZE_RANGE);
+    (next != scaled_body_size(app)).then_some(next)
+}
+
 /// 把字重 `current` 按 [`FONT_WEIGHT_STEP`] 调粗（`up` 为 `true`）或调细一档，限制在 `range` 内。
 ///
 /// 不在档位上的值移到该方向上最近的一档。
@@ -212,10 +220,7 @@ impl App {
                 self.apply_font_sizes();
             }
             Setting::MarkdownSize => {
-                use crate::app::preview::markdown::laid::{body_size, scaled_body_size};
-                // 调回随编辑区变化的字号时清除设置，之后继续随编辑区字号变化。
-                let next = step(body_size(self), up, Config::EDITOR_SIZE_RANGE);
-                self.config.markdown_size = (next != scaled_body_size(self)).then_some(next);
+                self.config.markdown_size = stepped_markdown_size(self, up);
                 self.request_redraw();
             }
             Setting::MarkdownLineHeight => {
