@@ -507,9 +507,18 @@ pub fn tree_view(frame: &mut Frame<'_>, center: (f32, f32), color: Color, clip: 
 }
 
 /// 绘制「更多操作」图标，12×2：横排三个圆点，相邻圆心间距 4.5 逻辑像素，点径约 2 逻辑像素。
+///
+/// 三个点直接填充。图标集用半径 0.01 格的圆表示它们，靠 2 逻辑像素的笔画撑成实心点；换算后半径
+/// 不足 0.01 逻辑像素，路径几乎退化成一个点，1.5 倍及以下的缩放下会被光栅化抹掉（Git 提交视图的
+/// 「⋯」按钮曾因此只剩底色）。填充与缩放、笔画粗细无关。
 pub fn more(frame: &mut Frame<'_>, center: (f32, f32), color: Color, clip: Rect) {
-    // 圆心在网格上相距 7 格；点按 2 逻辑像素描成实心点。
-    draw(frame, Icon::More, center, fit(9.0, 14.0), 2.0, color, clip);
+    const DOT: f32 = 2.0;
+    const SPACING: f32 = 4.5;
+    let (cx, cy) = center;
+    for step in [-1.0f32, 0.0, 1.0] {
+        let dot = Rect::new(cx + step * SPACING - DOT / 2.0, cy - DOT / 2.0, DOT, DOT);
+        frame.rect_clipped(dot, DOT / 2.0, color, clip);
+    }
 }
 
 /// 绘制侧栏「文件」视图图标，约 13×14：线条风格（笔宽 `STROKE`，与顶栏其他图标一致），图形为前后叠
@@ -852,3 +861,6 @@ pub fn shrink(frame: &mut Frame<'_>, center: (f32, f32), color: Color, clip: Rec
 pub fn copy(frame: &mut Frame<'_>, center: (f32, f32), color: Color, clip: Rect) {
     draw(frame, Icon::Copy, center, 11.5, STROKE, color, clip);
 }
+
+#[cfg(test)]
+mod tests;
