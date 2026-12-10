@@ -79,6 +79,8 @@ settings-group-caret = Cursor and Editing
 settings-group-tabs = Tabs
 settings-group-panel = Panel
 settings-ui-zoom-desc = Scale the whole window up or down
+settings-window-margin-desc = Space between the window edges and the sidebar and editor cards, in logical pixels
+settings-panel-gap-desc = Space between the sidebar and the editor, and between the editor and the terminal and commit panels; also the width of the sidebar splitter
 settings-reset = Reset
 
 ## Setting names.
@@ -111,6 +113,8 @@ settings-ui-font = Font
 settings-ui-size = Font Size
 settings-font-weight = Font Weight
 settings-ui-zoom = Zoom
+settings-window-margin = Window Margin
+settings-panel-gap = Panel Gap
 settings-editor-font = Font
 settings-editor-size = Font Size
 settings-editor-line-height = Line Height

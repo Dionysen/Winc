@@ -51,6 +51,8 @@ impl Setting {
             | Setting::EditorLineHeight
             | Setting::EditorFontWeight
             | Setting::UiSize
+            | Setting::WindowMargin
+            | Setting::PanelGap
             | Setting::FontWeight
             | Setting::BackgroundOpacity
             | Setting::TerminalSize

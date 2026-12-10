@@ -79,6 +79,8 @@ settings-group-caret = 光标与编辑
 settings-group-tabs = 标签页
 settings-group-panel = 面板
 settings-ui-zoom-desc = 整个窗口按同一比例放大或缩小
+settings-window-margin-desc = 窗口边缘到侧栏、编辑区卡片的留白，单位为逻辑像素
+settings-panel-gap-desc = 侧栏与编辑区、编辑区与终端和提交面板之间的间距，也是拖动侧栏宽度时分隔条的宽度
 settings-reset = 恢复默认
 
 ## 设置项的名称。
@@ -111,6 +113,8 @@ settings-ui-font = 字体
 settings-ui-size = 字号
 settings-font-weight = 字重
 settings-ui-zoom = 缩放
+settings-window-margin = 窗口边距
+settings-panel-gap = 区块间距
 settings-editor-font = 字体
 settings-editor-size = 字号
 settings-editor-line-height = 行高

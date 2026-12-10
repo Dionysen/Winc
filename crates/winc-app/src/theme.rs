@@ -705,6 +705,7 @@ pub fn top_bar_end(margin: f32) -> f32 {
 
 /// 红绿灯第一个按钮距窗口左边缘的距离：卡片左侧的留白 `margin` 加 14，按钮到卡片左边缘的距离
 /// 与到顶栏上下边缘的距离相近。
+#[cfg(target_os = "macos")]
 pub fn traffic_light_left(margin: f32) -> f32 {
     margin + 14.0
 }
