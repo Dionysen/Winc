@@ -184,6 +184,8 @@ pub(crate) struct Key {
     pub(crate) table_radius: f32,
     /// 代码块是否描一道边框（见 `Cx::code_block_border`）。
     pub(crate) code_block_border: bool,
+    /// 表格列间竖线的颜色（R、G、B）；`None` 时用主题推出的淡色（见 `Cx::table_column_line`）。
+    pub(crate) table_column_line: Option<[u8; 3]>,
     /// 表格是否画出列间竖线（见 `Cx::table_lines`）。
     pub(crate) table_lines: bool,
     /// 一、二级标题下方是否画一道横线（见 `Cx::heading_underline`）。

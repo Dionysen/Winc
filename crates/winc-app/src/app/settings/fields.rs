@@ -29,6 +29,10 @@ impl App {
             None if setting.is_ai_text() || setting.is_markdown_image() => {
                 plain_text(&mut self.config, setting).clone()
             }
+            None if setting == Setting::MarkdownTableLineColor => self
+                .config
+                .markdown_table_line_color
+                .map(winc_config::HexColor::hex),
             None if setting.is_ai_header() => self.ai_header_value(setting),
             None => self.font_setting(setting).clone(),
         };
@@ -153,6 +157,9 @@ impl App {
             None if setting == Setting::EditorRulers => self.settings_commit_rulers(value),
             None if setting == Setting::FilesExclude => self.settings_commit_exclude(value),
             None if setting.is_ai_header() => self.settings_commit_ai_header(setting, value),
+            None if setting == Setting::MarkdownTableLineColor => {
+                self.settings_commit_table_line_color(value)
+            }
             None if setting.is_ai_text() || setting.is_markdown_image() => {
                 self.settings.editing = None;
                 self.settings.editing_original = None;
@@ -167,6 +174,32 @@ impl App {
             }
             None => self.settings_commit_font(setting, value),
         }
+    }
+
+    /// 提交表格竖线的颜色：留空表示跟随主题；写法不对时留在输入框中并说明原因，配置不变。
+    fn settings_commit_table_line_color(&mut self, value: Option<String>) {
+        let color = match value {
+            Some(text) => match winc_config::HexColor::parse(&text) {
+                Some(color) => Some(color),
+                None => {
+                    let setting = Setting::MarkdownTableLineColor;
+                    self.settings.error = Some((setting, t!("settings-color-invalid").to_owned()));
+                    self.request_redraw();
+                    return;
+                }
+            },
+            None => None,
+        };
+        self.settings.editing = None;
+        self.settings.editing_original = None;
+        self.settings.error = None;
+        self.focus = Focus::Settings;
+        if self.config.markdown_table_line_color != color {
+            self.config.markdown_table_line_color = color;
+            self.save_config();
+            self.relayout();
+        }
+        self.request_redraw();
     }
 
     /// 提交格式化（修复）命令并写回配置；`command` 为 `None`（清空）表示自动选择。

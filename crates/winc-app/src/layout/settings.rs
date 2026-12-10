@@ -213,6 +213,8 @@ pub enum Setting {
     MarkdownTableBleed,
     /// 代码块描一道边框（`markdown.codeBlockBorder`）。
     MarkdownCodeBlockBorder,
+    /// 表格列间竖线的颜色（`markdown.tableLineColor`）。
+    MarkdownTableLineColor,
     /// Markdown 预览显示行号（`markdown.lineNumbers`）。
     MarkdownLineNumbers,
     /// Markdown 预览中段落里的单个换行按空格连接（`markdown.strictLineBreaks`）。
@@ -557,6 +559,7 @@ impl Setting {
             S::MarkdownHeadingUnderline => "markdown.headingUnderline",
             S::MarkdownTableBleed => "markdown.tableBleed",
             S::MarkdownCodeBlockBorder => "markdown.codeBlockBorder",
+            S::MarkdownTableLineColor => "markdown.tableLineColor",
             S::MarkdownLineNumbers => "markdown.lineNumbers",
             S::MarkdownStrictBreaks => "markdown.strictLineBreaks",
             S::MarkdownOutline => "markdown.outline",
@@ -741,6 +744,7 @@ impl Setting {
             Setting::MarkdownHeadingUnderline => t!("settings-markdown-heading-underline"),
             Setting::MarkdownTableBleed => t!("settings-markdown-table-bleed"),
             Setting::MarkdownCodeBlockBorder => t!("settings-markdown-code-block-border"),
+            Setting::MarkdownTableLineColor => t!("settings-markdown-table-line-color"),
             Setting::MarkdownLineNumbers => t!("settings-markdown-line-numbers"),
             Setting::MarkdownStrictBreaks => t!("settings-markdown-strict-breaks"),
             Setting::MarkdownOutline => t!("settings-markdown-outline"),
@@ -946,6 +950,7 @@ impl Setting {
             Setting::MarkdownCodeBlockBorder => {
                 Some(t!("settings-markdown-code-block-border-desc"))
             }
+            Setting::MarkdownTableLineColor => Some(t!("settings-markdown-table-line-color-desc")),
             Setting::MarkdownLineNumbers => Some(t!("settings-markdown-line-numbers-desc")),
             Setting::MarkdownStrictBreaks => Some(t!("settings-markdown-strict-breaks-desc")),
             Setting::MarkdownOutline => Some(t!("settings-markdown-outline-desc")),
