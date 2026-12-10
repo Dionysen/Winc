@@ -270,6 +270,10 @@ pub enum Setting {
     FontWeight,
     /// 界面缩放（`ui.zoom`）：整个窗口按同一比例放大或缩小。
     Zoom,
+    /// 窗口边缘到卡片的留白（`ui.windowMargin`）。
+    WindowMargin,
+    /// 卡片之间的间距（`ui.panelGap`）。
+    PanelGap,
     /// 用系统的标题栏和边框，而不是由应用在顶栏中绘制窗口按钮（macOS 以外的平台）。
     SystemTitleBar,
     /// 保存时删除行尾空白（`files.trimTrailingWhitespace`）。
@@ -536,6 +540,8 @@ impl Setting {
             S::UiSize => "ui.size",
             S::FontWeight => "ui.fontWeight",
             S::Zoom => "ui.zoom",
+            S::WindowMargin => "ui.windowMargin",
+            S::PanelGap => "ui.panelGap",
             S::Animations => "ui.animations",
             S::SystemTitleBar => "ui.titleBarStyle",
             S::BackgroundImage => "ui.backgroundImage",
@@ -668,6 +674,8 @@ impl Setting {
             Setting::DarkTheme => t!("settings-dark-theme"),
             Setting::UiFont => t!("settings-ui-font"),
             Setting::UiSize => t!("settings-ui-size"),
+            Setting::WindowMargin => t!("settings-window-margin"),
+            Setting::PanelGap => t!("settings-panel-gap"),
             Setting::FontWeight => t!("settings-font-weight"),
             Setting::Zoom => t!("settings-ui-zoom"),
             Setting::SystemTitleBar => t!("settings-system-title-bar"),
@@ -875,6 +883,8 @@ impl Setting {
         let text = match self {
             Setting::SystemTitleBar => Some(t!("settings-system-title-bar-desc")),
             Setting::Zoom => Some(t!("settings-ui-zoom-desc")),
+            Setting::WindowMargin => Some(t!("settings-window-margin-desc")),
+            Setting::PanelGap => Some(t!("settings-panel-gap-desc")),
             Setting::AutoSave => Some(t!("settings-auto-save-desc")),
             Setting::HotExit => Some(t!("settings-hot-exit-desc")),
             Setting::ConfirmClose => Some(t!("settings-confirm-close-desc")),

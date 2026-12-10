@@ -143,6 +143,18 @@ impl App {
                     .unwrap_or(Config::MARKDOWN_TABLE_RADIUS),
                 Config::MARKDOWN_RADIUS_RANGE,
             ),
+            Setting::WindowMargin => (
+                self.config
+                    .ui_window_margin
+                    .unwrap_or(crate::theme::DEFAULT_ISLAND_MARGIN),
+                Config::ISLAND_SPACING_RANGE,
+            ),
+            Setting::PanelGap => (
+                self.config
+                    .ui_panel_gap
+                    .unwrap_or(crate::theme::DEFAULT_ISLAND_GAP),
+                Config::ISLAND_SPACING_RANGE,
+            ),
             Setting::TabWidth => (
                 self.config.tab_width.unwrap_or(self.editor.tab_width) as f32,
                 Config::TAB_WIDTH_RANGE,
@@ -281,6 +293,27 @@ impl App {
                 let next = step(current, up, Config::REPOSITORY_SCAN_DEPTH_RANGE) as usize;
                 self.config.repository_scan_depth = Some(next);
                 self.git_scan_repositories();
+            }
+            // 两个间距改完立即重排：侧栏、编辑区、终端和提交面板都按它们摆放。
+            Setting::WindowMargin => {
+                let current = self
+                    .config
+                    .ui_window_margin
+                    .unwrap_or(crate::theme::DEFAULT_ISLAND_MARGIN);
+                let next = step(current, up, Config::ISLAND_SPACING_RANGE);
+                self.config.ui_window_margin =
+                    (next != crate::theme::DEFAULT_ISLAND_MARGIN).then_some(next);
+                self.relayout();
+            }
+            Setting::PanelGap => {
+                let current = self
+                    .config
+                    .ui_panel_gap
+                    .unwrap_or(crate::theme::DEFAULT_ISLAND_GAP);
+                let next = step(current, up, Config::ISLAND_SPACING_RANGE);
+                self.config.ui_panel_gap =
+                    (next != crate::theme::DEFAULT_ISLAND_GAP).then_some(next);
+                self.relayout();
             }
             Setting::AiTimeout => {
                 let current = self.config.ai_timeout.unwrap_or(Config::AI_TIMEOUT);
