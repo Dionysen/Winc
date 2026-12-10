@@ -1048,6 +1048,11 @@ impl App {
         self.config.markdown_table_bleed != Some(false)
     }
 
+    /// front matter 的表格是否竖向排列（`markdown.frontVertical`，默认为否）。
+    pub(crate) fn markdown_front_vertical_on(&self) -> bool {
+        self.config.markdown_front_vertical == Some(true)
+    }
+
     /// 代码块是否描一道边框（`markdown.codeBlockBorder`，默认为是）。
     pub(crate) fn markdown_code_block_border_on(&self) -> bool {
         self.config.markdown_code_block_border != Some(false)

@@ -37,7 +37,10 @@ pub(super) fn table(text: &str, vertical: bool) -> Option<Block> {
     let (aligns, rows, head) = match vertical {
         true => (
             vec![Align::None; 2],
-            keys.into_iter().zip(values).map(|(k, v)| vec![k, v]).collect(),
+            keys.into_iter()
+                .zip(values)
+                .map(|(k, v)| vec![k, v])
+                .collect(),
             false,
         ),
         false => (vec![Align::None; keys.len()], vec![keys, values], true),

@@ -1139,14 +1139,28 @@ date: 2025-03-11
     let horizontal = rows(false);
     assert!(horizontal.1);
     assert_eq!(
-        horizontal.0.iter().map(|row| row.iter().map(cell).collect::<Vec<_>>()).collect::<Vec<_>>(),
-        [vec!["title".to_owned(), "date".to_owned()], vec!["标题".to_owned(), "2025-03-11".to_owned()]]
+        horizontal
+            .0
+            .iter()
+            .map(|row| row.iter().map(cell).collect::<Vec<_>>())
+            .collect::<Vec<_>>(),
+        [
+            vec!["title".to_owned(), "date".to_owned()],
+            vec!["标题".to_owned(), "2025-03-11".to_owned()]
+        ]
     );
     let vertical = rows(true);
     assert!(!vertical.1, "竖排没有表头");
     assert_eq!(
-        vertical.0.iter().map(|row| row.iter().map(cell).collect::<Vec<_>>()).collect::<Vec<_>>(),
-        [vec!["title".to_owned(), "标题".to_owned()], vec!["date".to_owned(), "2025-03-11".to_owned()]]
+        vertical
+            .0
+            .iter()
+            .map(|row| row.iter().map(cell).collect::<Vec<_>>())
+            .collect::<Vec<_>>(),
+        [
+            vec!["title".to_owned(), "标题".to_owned()],
+            vec!["date".to_owned(), "2025-03-11".to_owned()]
+        ]
     );
 }
 
