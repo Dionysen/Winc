@@ -301,6 +301,36 @@ fn code_blocks_keep_their_text_and_are_highlighted() {
     assert!(texts(out).iter().any(|t| t.2 == TOKEN));
 }
 
+/// 代码块信息字符串按别名和扩展名解析：```bash、```sh、```c++、```py 与 ```shell、```cpp 一样着色，
+/// 认不出的语言仍只显示纯文字。
+#[test]
+fn code_fence_aliases_are_highlighted() {
+    let highlighted = |lang: &str| {
+        let source = format!("```{lang}\nif x: return 1\n```\n");
+        let laid = lay(&source, 600.0);
+        let out = &laid[0].0;
+        texts(out).iter().any(|t| t.2 == TOKEN)
+    };
+    for lang in [
+        "shell",
+        "bash",
+        "sh",
+        "zsh",
+        "console",
+        "python",
+        "py",
+        "python3",
+        "c++",
+        "cpp",
+        "cplusplus",
+    ] {
+        assert!(highlighted(lang), "{lang} 应当着色");
+    }
+    for lang in ["foobar", ""] {
+        assert!(!highlighted(lang), "{lang:?} 不应当着色");
+    }
+}
+
 /// front matter 竖排时，键那一列和横向模式的键那一行一样：铺表头底色、文字加粗。
 #[test]
 fn vertical_front_matter_keys_look_like_the_header() {
@@ -926,5 +956,17 @@ fn split_text_ends_where_it_was_measured() {
             }
         });
         assert!(pieces > 2, "{markdown}");
+    }
+}
+
+/// 「运行到终端」只认 shell（`sh`、`bash`、`zsh` 等别名和扩展名都算）和 fish、PowerShell；
+/// `console` 是会话记录，不算。
+#[test]
+fn only_shell_like_fences_run_in_the_terminal() {
+    for lang in ["sh", "bash", "zsh", "shell", "Shell", "fish", "pwsh", "ps1"] {
+        assert!(runs_in_terminal(lang), "{lang}");
+    }
+    for lang in ["console", "python", "py", "c++", "cplusplus", "foobar", ""] {
+        assert!(!runs_in_terminal(lang), "{lang:?}");
     }
 }
