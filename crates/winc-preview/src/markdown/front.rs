@@ -3,10 +3,11 @@
 
 use super::{Align, Block, Inline, Style};
 
-/// 把每行都是「键: 值」的 front matter 排成一张两行表格；有不支持的行时返回 `None`。
+/// 把每行都是「键: 值」的 front matter 排成一张表格；有不支持的行时返回 `None`。
 ///
-/// 键读成表头，值读成第二行。值两侧成对的引号去掉；以 `#` 开头的行和空行跳过。
-pub(super) fn table(text: &str) -> Option<Block> {
+/// 横向时键读成表头、值读成第二行；`vertical` 为真时每行排成「键 | 值」，没有表头。值两侧成对的
+/// 引号去掉；以 `#` 开头的行和空行跳过。
+pub(super) fn table(text: &str, vertical: bool) -> Option<Block> {
     let mut keys = Vec::new();
     let mut values = Vec::new();
     for line in text.lines() {
@@ -33,11 +34,15 @@ pub(super) fn table(text: &str) -> Option<Block> {
     if keys.is_empty() {
         return None;
     }
-    Some(Block::Table(
-        vec![Align::None; keys.len()],
-        vec![keys, values],
-        true,
-    ))
+    let (aligns, rows, head) = match vertical {
+        true => (
+            vec![Align::None; 2],
+            keys.into_iter().zip(values).map(|(k, v)| vec![k, v]).collect(),
+            false,
+        ),
+        false => (vec![Align::None; keys.len()], vec![keys, values], true),
+    };
+    Some(Block::Table(aligns, rows, head))
 }
 
 fn cell(text: &str) -> Inline {

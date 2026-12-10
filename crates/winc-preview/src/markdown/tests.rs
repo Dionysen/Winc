@@ -1065,6 +1065,14 @@ fn headings_get_github_anchors() {
     assert_eq!(slug("a_b-c"), "a_b-c");
 }
 
+/// 严格换行时的解析选项。
+fn joined_options() -> Options {
+    Options {
+        soft_breaks: SoftBreaks::Joined,
+        ..Options::default()
+    }
+}
+
 /// 严格换行（#1228）：段落和列表项中的单个换行按空格连接，中日韩文字之间不加空格；行尾两个
 /// 空格、反斜杠仍是换行。默认保留换行；局部重解析沿用解析时的方式。
 #[test]
@@ -1079,7 +1087,7 @@ fn strict_soft_breaks_join_lines() {
             paragraph(&items[0].blocks[0]).text.clone(),
         )
     };
-    let joined = parse_with(text, SoftBreaks::Joined);
+    let joined = parse_with(text, joined_options());
     assert_eq!(
         shown(&joined),
         (
@@ -1103,7 +1111,43 @@ fn strict_soft_breaks_join_lines() {
         local.reparse_local(edited, (next.len(), usize::MAX), line_of, |r| next[r]
             .to_owned())
     );
-    assert_eq!(local, parse_with(&next, SoftBreaks::Joined));
+    assert_eq!(local, parse_with(&next, joined_options()));
+}
+
+/// front matter 的表格按选项横向（各键为表头）或竖向（每行一对键、值）排列。
+#[test]
+fn front_matter_table_follows_the_option() {
+    let text = "---
+title: 标题
+date: 2025-03-11
+---
+";
+    let rows = |vertical: bool| {
+        let doc = parse_with(
+            text,
+            Options {
+                front_vertical: vertical,
+                ..Options::default()
+            },
+        );
+        let Block::Table(_, rows, head) = &doc.blocks[0] else {
+            panic!("front matter 应排成表格：{:?}", doc.blocks);
+        };
+        (rows.clone(), *head)
+    };
+    let cell = |inline: &Inline| inline.text.clone();
+    let horizontal = rows(false);
+    assert!(horizontal.1);
+    assert_eq!(
+        horizontal.0.iter().map(|row| row.iter().map(cell).collect::<Vec<_>>()).collect::<Vec<_>>(),
+        [vec!["title".to_owned(), "date".to_owned()], vec!["标题".to_owned(), "2025-03-11".to_owned()]]
+    );
+    let vertical = rows(true);
+    assert!(!vertical.1, "竖排没有表头");
+    assert_eq!(
+        vertical.0.iter().map(|row| row.iter().map(cell).collect::<Vec<_>>()).collect::<Vec<_>>(),
+        [vec!["title".to_owned(), "标题".to_owned()], vec!["date".to_owned(), "2025-03-11".to_owned()]]
+    );
 }
 
 #[test]
