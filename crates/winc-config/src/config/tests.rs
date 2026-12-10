@@ -518,6 +518,8 @@ fn malformed_json_does_not_panic() {
 #[test]
 fn round_trips_through_json() {
     let config = Config {
+        ui_window_margin: Some(4.0),
+        ui_panel_gap: Some(10.0),
         editor_font: Some("Menlo".to_string()),
         editor_size: Some(14.0),
         editor_line_height: Some(1.6),
