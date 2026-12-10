@@ -359,6 +359,7 @@ const MARKDOWN: &[Field] = &[
     bool_field!("tableLines", markdown_table_lines),
     bool_field!("headingUnderline", markdown_heading_underline),
     bool_field!("tableBleed", markdown_table_bleed),
+    bool_field!("frontVertical", markdown_front_vertical),
     bool_field!("codeBlockBorder", markdown_code_block_border),
     Field {
         key: "tableLineColor",
