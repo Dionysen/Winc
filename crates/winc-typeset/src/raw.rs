@@ -310,7 +310,7 @@ impl Cx<'_, '_> {
             ascent: m.ascent,
             descent: m.descent,
         };
-        // 围栏信息字符串按别名和扩展名解析（与排版好的代码块一致）：光标进入 ```bash 等块时仍然着色。
+        // 与语言按钮的标签用同一套识别（`fence`）：别名、扩展名写法的代码块同样着色。
         let language = winc_syntax::fence(lang);
         let markdown = winc_syntax::find("markdown");
         let body = if fenced { fenced_code(text) } else { text };
@@ -379,7 +379,8 @@ impl Cx<'_, '_> {
                 rect,
                 text: fenced_code(text).into(),
                 diagram: false,
-                command: super::code::is_command(lang, language),
+                command: runs_in_terminal(lang),
+                source: u32::try_from(leaf.start).ok(),
             });
         }
         let mut blank_out = Out::default();

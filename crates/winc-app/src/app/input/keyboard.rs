@@ -75,7 +75,7 @@ impl App {
 
     /// [`Self::on_key`] 中按键本身的处理。
     fn key_pressed(&mut self, event: &KeyEvent) {
-        self.track_tap(event);
+        self.track_tap(&event.logical_key, event.state, event.repeat);
         if event.state != ElementState::Pressed {
             return;
         }
@@ -337,11 +337,16 @@ impl App {
         }
     }
 
+    /// 返回等待第二段的组合键中已按下的第一段；没有在等待时返回 `None`。
+    pub(in crate::app) fn pending_stroke(&self) -> Option<Stroke> {
+        self.pending_chord.map(|chord| chord.first)
+    }
+
     /// 等待第二段时状态栏显示的提示；没有在等待时返回 `None`。
     ///
     /// 提示由等待状态决定，不占用临时消息，等待期间的其他消息不会将其覆盖。
     pub(crate) fn chord_hint(&self) -> Option<String> {
-        let key = self.pending_chord?.first.label(Os::CURRENT);
+        let key = self.pending_stroke()?.label(Os::CURRENT);
         Some(winc_i18n::t!("cmd-chord-pending", key = key))
     }
 
@@ -471,6 +476,12 @@ impl App {
         // 面板模式下日志在 Git 面板中，按键经 `Focus::GitPanel` 交给它。
         if !self.git.panel.docked && self.log_active() {
             self.log_key(event.key);
+            return;
+        }
+        let diff = self.combined_active() || self.editor.active().is_some_and(|d| d.diff.is_some());
+        // 差异中查找条开着时 `Esc` 先关查找条（同普通编辑区），之后才收起选区、结束编辑或回到日志。
+        if diff && self.bars.find.open && *event.key == Key::Named(NamedKey::Escape) {
+            self.close_search();
             return;
         }
         // 「未提交的更改」：当前段里有光标或选区时按键交给它，否则滚动整个标签。
@@ -609,8 +620,8 @@ impl App {
     /// 处理查找条（查找、替换输入框）中的按键。
     ///
     /// - 查找输入框中，`↩` 查找下一个，`⇧↩` 查找上一个；替换输入框中，`↩` 替换当前匹配
-    ///   （全部替换在键位表中定义）。
-    /// - `↑` / `↓`（或 `⌥↑` / `⌥↓`）翻阅历史，翻过最新一条时清空；`⇧↑` / `⇧↓` 选到开头或末尾。
+    ///   （全部替换在键位表中定义）。`⌃↩` 插入换行，`↑` / `↓` 翻阅历史，见
+    ///   [`App::find_field_key`]。
     /// - `Tab` 在两个输入框之间切换。其余按键交给输入框。
     fn on_key_search(&mut self, event: &KeyEvent, base: &str, cmd: bool) {
         let shift = self.pointer.modifiers.shift_key();
@@ -619,20 +630,22 @@ impl App {
             return;
         }
 
+        if self.find_field_key(&event.logical_key) {
+            return;
+        }
         match &event.logical_key {
             Key::Named(NamedKey::Escape) => self.close_search(),
             Key::Named(NamedKey::Enter) if replacing => self.replace_current(),
             Key::Named(NamedKey::Enter) => self.find_next(shift),
-            Key::Named(NamedKey::ArrowUp) if !shift => self.edit_field(|f| f.recall(true)),
-            Key::Named(NamedKey::ArrowDown) if !shift => self.edit_field(|f| f.recall(false)),
             Key::Named(NamedKey::Tab) if self.bars.find.replace_open => {
-                self.focus = if replacing {
+                let focus = if replacing {
                     Focus::Search
                 } else {
                     Focus::Replace
                 };
+                self.set_focus(focus);
             }
-            Key::Named(NamedKey::Tab) => self.focus = Focus::Editor,
+            Key::Named(NamedKey::Tab) => self.set_focus(Focus::Editor),
             _ => self.on_key_field(event, base, cmd),
         }
     }
@@ -688,10 +701,11 @@ impl App {
                 if !self.search_dialog.mask_on {
                     return self.toggle_search_mask();
                 }
-                self.focus = match self.focus {
+                let focus = match self.focus {
                     Focus::SearchDialog => Focus::SearchMask,
                     _ => Focus::SearchDialog,
                 };
+                self.set_focus(focus);
                 self.reset_blink();
             }
             // 内容变化后的重新搜索由 `edit_field` 统一安排，输入法提交和粘贴同样经过那里。
@@ -702,7 +716,7 @@ impl App {
     /// 处理辅助栏的「搜索」标签中的按键：`Esc` 回到编辑区，其余见 [`App::search_list_key`]。
     fn on_key_search_dock(&mut self, key: &Key) {
         match key {
-            Key::Named(NamedKey::Escape) => self.focus = Focus::Editor,
+            Key::Named(NamedKey::Escape) => self.set_focus(Focus::Editor),
             key => self.search_list_key(key),
         }
     }
@@ -744,7 +758,7 @@ impl App {
         let row = selected.and_then(|i| self.panels.global.rows().get(i).copied());
 
         match key {
-            Key::Named(NamedKey::Escape) => self.focus = Focus::GlobalQuery,
+            Key::Named(NamedKey::Escape) => self.set_focus(Focus::GlobalQuery),
             Key::Named(NamedKey::ArrowUp) if self.command_held() => self.step_panel_focus(true),
             Key::Named(NamedKey::ArrowUp) => {
                 self.step_result(-1, false);
@@ -820,11 +834,12 @@ impl App {
     /// 处理 `Esc`：离开搜索面板，焦点回到编辑区；没有打开的文档时回到搜索输入框。
     fn leave_panel(&mut self) {
         self.ime.field_preedit.clear();
-        self.focus = if self.editor.active.is_some() {
+        let focus = if self.editor.active.is_some() {
             Focus::Editor
         } else {
             Focus::GlobalQuery
         };
+        self.set_focus(focus);
     }
 
     /// 处理跳转条和文件树「输入名字」行中的按键。
@@ -844,7 +859,7 @@ impl App {
                 _ => return self.on_key_field(event, base, cmd),
             }
             self.close_prompt();
-            self.focus = Focus::Editor;
+            self.set_focus(Focus::Editor);
             self.vim_prompt_cancel();
             return;
         }
@@ -853,14 +868,14 @@ impl App {
             Key::Named(NamedKey::Escape) => {
                 if name_input {
                     self.close_name_input();
-                    self.focus = Focus::Tree;
+                    self.set_focus(Focus::Tree);
                 } else {
                     self.close_prompt();
-                    self.focus = Focus::Editor;
+                    self.set_focus(Focus::Editor);
                 }
             }
             Key::Named(NamedKey::Enter) => self.submit_prompt(),
-            Key::Named(NamedKey::Tab) if name_input => self.focus = Focus::Tree,
+            Key::Named(NamedKey::Tab) if name_input => self.set_focus(Focus::Tree),
             _ => self.on_key_field(event, base, cmd),
         }
     }
@@ -916,7 +931,7 @@ impl App {
         if self.settings.selected.page() == crate::layout::SettingsPage::Keys
             && !self.settings_searching()
         {
-            self.focus = Focus::KeySearch;
+            self.set_focus(Focus::KeySearch);
             self.on_key_search_keys(event, base, cmd);
             return;
         }
@@ -932,7 +947,7 @@ impl App {
             _ if cmd && base == "f" => self.focus_settings_search(),
             // 直接打字即开始搜索：焦点移到搜索框，这个字写进去。
             Key::Character(_) if !cmd && !self.pointer.modifiers.control_key() => {
-                self.focus = Focus::SettingsSearch;
+                self.set_focus(Focus::SettingsSearch);
                 self.on_key_field(event, base, cmd);
             }
             _ => {}
@@ -1274,7 +1289,7 @@ impl App {
             .saturating_sub(1)
             .max(1);
         let Some(ws) = &mut self.editor.workspace else {
-            self.focus = Focus::Editor;
+            self.set_focus(Focus::Editor);
             return;
         };
 
@@ -1397,7 +1412,7 @@ impl App {
             }
             Key::Named(NamedKey::Escape) => {
                 if self.editor.active.is_some() {
-                    self.focus = Focus::Editor;
+                    self.set_focus(Focus::Editor);
                 }
                 return;
             }

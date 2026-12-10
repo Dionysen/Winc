@@ -42,7 +42,7 @@ impl Cx<'_, '_> {
             false => 0.0,
         };
         let room = (width - pad * 2.0 - gutter).max(size);
-        // 围栏信息字符串按别名和扩展名解析：```bash、```c++ 与 ```shell、```cpp 一样着色。
+        // 与语言按钮的标签用同一套识别（`fence`）：别名、扩展名写法的代码块同样着色。
         let language = winc_syntax::fence(lang);
         let tokens = language.map_or_else(Vec::new, |l| winc_syntax::highlight_block(l, text));
         let bg_at = out.len();
@@ -104,7 +104,8 @@ impl Cx<'_, '_> {
             rect,
             text: text.into(),
             diagram: false,
-            command: is_command(lang, language),
+            command: runs_in_terminal(lang),
+            source: map.source(0).and_then(|at| u32::try_from(at).ok()),
         });
         Flow {
             height,

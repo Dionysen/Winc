@@ -252,7 +252,7 @@ impl App {
             return;
         }
         self.set_git_panel_open(true);
-        self.focus = Focus::GitPanel;
+        self.set_focus(Focus::GitPanel);
         self.relayout();
         self.leave_unshown_panel();
         self.request_redraw();
@@ -261,7 +261,7 @@ impl App {
     /// 窗口太矮、面板排不下（见 [`App::place_git_panel`]）时，焦点不停在看不见的面板上。
     pub(in crate::app) fn leave_unshown_panel(&mut self) {
         if self.focus == Focus::GitPanel && !self.git_panel_shown() {
-            self.focus = Focus::Editor;
+            self.set_focus(Focus::Editor);
         }
     }
 
@@ -291,7 +291,7 @@ impl App {
             self.focus,
             Focus::GitPanel | Focus::LogFilter | Focus::LogBranchSearch
         ) {
-            self.focus = Focus::Editor;
+            self.set_focus(Focus::Editor);
         }
         self.relayout();
         self.request_redraw();
@@ -316,7 +316,7 @@ impl App {
         // 关掉的是显示着的日志：筛选输入框换成之后显示的日志的筛选文字。
         if shown {
             if matches!(self.focus, Focus::LogFilter | Focus::LogBranchSearch) {
-                self.focus = Focus::GitPanel;
+                self.set_focus(Focus::GitPanel);
             }
             self.git.log.file = None;
             self.git.log.text_sel = None;
@@ -357,7 +357,7 @@ impl App {
             self.sync_log_filter();
             self.follow_panel_history();
         }
-        self.focus = Focus::GitPanel;
+        self.set_focus(Focus::GitPanel);
         self.request_redraw();
     }
 
@@ -390,7 +390,7 @@ impl App {
         let open = !panel.docs.is_empty();
         self.set_git_panel_open(open);
         if open && focus {
-            self.focus = Focus::GitPanel;
+            self.set_focus(Focus::GitPanel);
         }
         self.relayout();
         self.request_redraw();
@@ -415,7 +415,7 @@ impl App {
             self.editor.active = Some(index);
         }
         if self.focus == Focus::GitPanel {
-            self.focus = Focus::Editor;
+            self.set_focus(Focus::Editor);
         }
         self.relayout();
         self.request_redraw();
@@ -486,7 +486,7 @@ impl App {
         if self.git.panel.open {
             self.hide_git_panel();
         } else {
-            self.focus = Focus::GitPanel;
+            self.set_focus(Focus::GitPanel);
             self.toggle_git_panel();
         }
     }
@@ -507,7 +507,7 @@ impl App {
             }
             PanelHit::Maximize => self.toggle_git_panel_full(),
             PanelHit::Hide => self.hide_git_panel(),
-            PanelHit::Body => self.focus = Focus::GitPanel,
+            PanelHit::Body => self.set_focus(Focus::GitPanel),
             PanelHit::Divider => {}
         }
         self.request_redraw();

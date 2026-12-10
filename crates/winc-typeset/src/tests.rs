@@ -75,6 +75,7 @@ fn lay_in(
             code_block_border: true,
             table_lines: false,
             heading_underline: true,
+            heading_number: None,
         };
         tweak(&mut cx);
         let env = Env {
@@ -88,6 +89,13 @@ fn lay_in(
         }
     });
     laid
+}
+
+/// 别名写法的语言标识（`js`）与语言按钮的标签用同一套识别，同样着色。
+#[test]
+fn alias_fences_are_highlighted() {
+    let laid = lay("```js\nconst x = 1;\n```\n", 600.0);
+    assert!(texts(&laid[0].0).iter().any(|t| t.2 == TOKEN));
 }
 
 /// 返回 `out` 中文字项的（基线，字号，颜色，文字）。
@@ -564,6 +572,7 @@ fn style_settings_change_code_and_inline_radii() {
             code_block_border: true,
             table_lines: false,
             heading_underline: true,
+            heading_number: None,
         };
         let env = Env {
             color: TEXT,
@@ -632,6 +641,7 @@ fn line_switches_control_table_columns_and_heading_rules() {
                 code_block_border: true,
                 table_lines,
                 heading_underline,
+                heading_number: None,
             };
             let env = Env {
                 color: TEXT,
