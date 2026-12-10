@@ -6,9 +6,17 @@ use super::*;
 /// `bash`、`zsh` 等）、fish 和 PowerShell 的代码块。
 ///
 /// `console` 等写着提示符和输出的会话记录不算：整段送进终端会把提示符和输出当成命令。
+/// 语言按 [`winc_syntax::fence`] 解析，别名和扩展名都认（`bash`、`sh`、`console` 都指向 shell）。
 pub fn runs_in_terminal(lang: &str) -> bool {
+    is_command(lang, winc_syntax::fence(lang))
+}
+
+/// 已按 [`winc_syntax::fence`] 解析出 `language` 时，`lang` 是否为在终端里运行的命令。
+///
+/// 判定规则只在 [`runs_in_terminal`] 里写一次：排版代码块时已经解析过语言，不重复查找。
+pub(super) fn is_command(lang: &str, language: Option<&winc_syntax::Language>) -> bool {
     !lang.eq_ignore_ascii_case("console")
-        && winc_syntax::fence(lang).is_some_and(|l| matches!(l.id, "shell" | "fish" | "powershell"))
+        && language.is_some_and(|l| matches!(l.id, "shell" | "fish" | "powershell"))
 }
 
 impl Cx<'_, '_> {
@@ -34,7 +42,8 @@ impl Cx<'_, '_> {
             false => 0.0,
         };
         let room = (width - pad * 2.0 - gutter).max(size);
-        let language = winc_syntax::find(lang);
+        // 围栏信息字符串按别名和扩展名解析：```bash、```c++ 与 ```shell、```cpp 一样着色。
+        let language = winc_syntax::fence(lang);
         let tokens = language.map_or_else(Vec::new, |l| winc_syntax::highlight_block(l, text));
         let bg_at = out.len();
         let mut top = y + pad;
@@ -95,7 +104,7 @@ impl Cx<'_, '_> {
             rect,
             text: text.into(),
             diagram: false,
-            command: runs_in_terminal(lang),
+            command: is_command(lang, language),
         });
         Flow {
             height,

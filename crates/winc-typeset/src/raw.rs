@@ -310,7 +310,8 @@ impl Cx<'_, '_> {
             ascent: m.ascent,
             descent: m.descent,
         };
-        let language = winc_syntax::find(lang);
+        // 围栏信息字符串按别名和扩展名解析（与排版好的代码块一致）：光标进入 ```bash 等块时仍然着色。
+        let language = winc_syntax::fence(lang);
         let markdown = winc_syntax::find("markdown");
         let body = if fenced { fenced_code(text) } else { text };
         let tokens = language.map_or_else(Vec::new, |l| winc_syntax::highlight_block(l, body));
@@ -378,7 +379,7 @@ impl Cx<'_, '_> {
                 rect,
                 text: fenced_code(text).into(),
                 diagram: false,
-                command: runs_in_terminal(lang),
+                command: super::code::is_command(lang, language),
             });
         }
         let mut blank_out = Out::default();
