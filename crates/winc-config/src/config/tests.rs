@@ -593,6 +593,7 @@ fn round_trips_through_json() {
         markdown_table_bleed: Some(false),
         markdown_code_block_border: Some(false),
         markdown_front_vertical: Some(true),
+        markdown_ctrl_wheel_zoom: Some(false),
         markdown_line_numbers: Some(false),
         markdown_strict_breaks: Some(true),
         markdown_outline: Some(false),
@@ -1374,6 +1375,17 @@ fn markdown_front_vertical_round_trip() {
     assert_eq!(config.markdown_front_vertical, Some(true));
     let saved = config.to_json();
     assert!(saved.contains(r#""frontVertical": true"#), "{saved}");
+    assert_eq!(Config::parse(&saved), (config, Vec::new()));
+}
+
+/// `markdown.ctrlWheelZoom` 是布尔开关，默认开启，读写一致。
+#[test]
+fn markdown_ctrl_wheel_zoom_round_trip() {
+    let (config, problems) = Config::parse(r#"{"markdown":{"ctrlWheelZoom":false}}"#);
+    assert!(problems.is_empty(), "{problems:?}");
+    assert_eq!(config.markdown_ctrl_wheel_zoom, Some(false));
+    let saved = config.to_json();
+    assert!(saved.contains(r#""ctrlWheelZoom": false"#), "{saved}");
     assert_eq!(Config::parse(&saved), (config, Vec::new()));
 }
 

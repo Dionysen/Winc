@@ -238,6 +238,8 @@ impl App {
         let zoomed = match self.target_at(self.pointer.mouse.0, self.pointer.mouse.1) {
             Target::Editor if self.on_pdf_body() => Some(Zoomed::Pdf),
             Target::Picture => Some(Zoomed::Picture),
+            // 预览中的文字：设置允许时按预览字号缩放。
+            Target::MarkdownText(_) if self.markdown_ctrl_wheel_zoom_on() => Some(Zoomed::Markdown),
             Target::Editor | Target::Gutter => Some(Zoomed::Editor),
             Target::Terminal | Target::TerminalBlock(_) => Some(Zoomed::Terminal),
             _ => None,
@@ -286,9 +288,14 @@ impl App {
             match zoomed {
                 Zoomed::Pdf => drop(self.zoom_pdf(Some(up), Some(self.pointer.mouse))),
                 Zoomed::Picture => drop(self.zoom_picture(Some(up), Some(self.pointer.mouse))),
-                Zoomed::Editor | Zoomed::Terminal => {}
+                Zoomed::Editor | Zoomed::Terminal | Zoomed::Markdown => {}
             }
             if matches!(zoomed, Zoomed::Pdf | Zoomed::Picture) {
+                return true;
+            }
+            // 预览只调整字号，光标位置和滚动位置都不动。
+            if zoomed == Zoomed::Markdown {
+                self.step_markdown_font_size(up);
                 return true;
             }
             // 调整字号会把光标滚入视野；这里保持编辑区顶部的行不变。
@@ -310,4 +317,6 @@ enum Zoomed {
     Terminal,
     Pdf,
     Picture,
+    /// Markdown 预览的正文。
+    Markdown,
 }

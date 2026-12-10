@@ -230,6 +230,9 @@ pub struct Config {
     /// [`Colors::table_line`]。只影响竖线，外框与行间横线不跟。
     /// front matter 的表格是否竖向排列（每行一对「键 | 值」），默认为否：各键排成表头。
     pub markdown_front_vertical: Option<bool>,
+    /// Markdown 预览中是否可以用修饰键（Windows、Linux 上 Ctrl，macOS 上 ⌘）+ 滚轮调整正文
+    /// 字号，默认为是。
+    pub markdown_ctrl_wheel_zoom: Option<bool>,
     /// Markdown 预览是否显示行号，默认为是：可编辑的预览在左侧写原文行号，其余预览在代码块中
     /// 写从 1 起的行号。
     pub markdown_line_numbers: Option<bool>,
