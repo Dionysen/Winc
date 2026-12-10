@@ -84,6 +84,12 @@ fn draw_plain(frame: &mut Frame<'_>, items: &[Item], (left, top): (f32, f32), cl
             } => {
                 text.draw(frame, *font, (left + x, top + baseline), *color, clip);
             }
+            // 提示块的图标是若干填色梯形（见 `winc_typeset` 的 `alert_icon`）。
+            Item::Polygon { points, color, .. } => {
+                let moved: Vec<(f32, f32)> =
+                    points.iter().map(|&(x, y)| (left + x, top + y)).collect();
+                frame.polygon(&moved, *color, clip);
+            }
             _ => {}
         }
     }

@@ -355,6 +355,67 @@ fn vertical_front_matter_keys_look_like_the_header() {
     assert!(left.1 > right.1, "键应比值重：{weights:?}");
 }
 
+/// 提示块是一整块卡片：提示色 14% 的底色、4 逻辑像素圆角，左上角是提示色的图标和粗体标题，
+/// 正文用正文颜色；`[!CAUTION]` 与 Inimark 一样按 Warning 绘制。
+#[test]
+fn alerts_are_tinted_cards_with_an_icon() {
+    let laid = lay("> [!NOTE]\n> 正文\n", 600.0);
+    let out = &laid[0].0;
+    let note = Colors::alert(Alert::Note);
+    let card = out.items.iter().find_map(|item| match item {
+        Item::Fill {
+            rect,
+            color,
+            radius,
+        } if *radius > 0.0 => Some((*rect, *color)),
+        _ => None,
+    });
+    let (rect, color) = card.expect("提示块铺一块圆角底色");
+    assert_eq!(rect.w, 600.0);
+    assert!(rect.h > 0.0);
+    assert_eq!(color, note.alpha(0.14));
+    // 图标：提示色的填色梯形。
+    let icon = out.items.iter().filter(|item| match item {
+        Item::Polygon { color, .. } => *color == note,
+        _ => false,
+    });
+    assert!(icon.count() > 10, "图标应由若干梯形组成");
+    // 标题是提示色的 "Note"，正文用正文颜色。
+    let texts: Vec<(String, Color)> = out
+        .items
+        .iter()
+        .filter_map(|item| match item {
+            Item::Text { text, color, .. } => Some((text.to_string(), *color)),
+            _ => None,
+        })
+        .collect();
+    assert!(
+        texts.iter().any(|(t, c)| t == "Note" && *c == note),
+        "{texts:?}"
+    );
+    assert!(
+        texts.iter().any(|(t, c)| t == "正文" && *c == TEXT),
+        "{texts:?}"
+    );
+
+    // CAUTION 与 WARNING 同一套样式与标题。
+    let caution = lay("> [!CAUTION]\n> 正文\n", 600.0);
+    let warning = Colors::alert(Alert::Warning);
+    let texts: Vec<(String, Color)> = caution[0]
+        .0
+        .items
+        .iter()
+        .filter_map(|item| match item {
+            Item::Text { text, color, .. } => Some((text.to_string(), *color)),
+            _ => None,
+        })
+        .collect();
+    assert!(
+        texts.iter().any(|(t, c)| t == "Warning" && *c == warning),
+        "{texts:?}"
+    );
+}
+
 /// 代码块描一圈 1px 的边框，颜色与表格的内部分割线相同；关掉开关后不再描。
 #[test]
 fn code_block_border_follows_its_switch() {
