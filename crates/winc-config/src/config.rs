@@ -229,6 +229,8 @@ pub struct Config {
     /// 表格列间竖线的颜色（`#RRGGBB`）；未设置时用主题推出的淡色，见
     /// [`Colors::table_line`]。只影响竖线，外框与行间横线不跟。
     pub markdown_table_line_color: Option<HexColor>,
+    /// front matter 的表格是否竖向排列（每行一对「键 | 值」），默认为否：各键排成表头。
+    pub markdown_front_vertical: Option<bool>,
     /// Markdown 预览是否显示行号，默认为是：可编辑的预览在左侧写原文行号，其余预览在代码块中
     /// 写从 1 起的行号。
     pub markdown_line_numbers: Option<bool>,

@@ -593,6 +593,7 @@ fn round_trips_through_json() {
         markdown_table_bleed: Some(false),
         markdown_code_block_border: Some(false),
         markdown_table_line_color: Some(HexColor::parse("#2563eb").unwrap()),
+        markdown_front_vertical: Some(true),
         markdown_line_numbers: Some(false),
         markdown_strict_breaks: Some(true),
         markdown_outline: Some(false),
