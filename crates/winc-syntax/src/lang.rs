@@ -264,21 +264,40 @@ pub fn by_id(id: &str) -> Option<&'static Language> {
     languages().iter().find(|l| l.id == id).copied()
 }
 
-/// 代码块信息字符串中常用、但既不是语言 id 也不是扩展名的写法，以及对应的语言 id。
+/// 代码块信息字符串中常用、但既不是语言 id、显示名，也不是任何语言的扩展名的写法，以及对应的
+/// 语言 id。
+///
+/// 能按扩展名认出的写法（`bash`、`js`、`py`、`c++`、`cs`、`ts`、`yml`……）不列在这里，见
+/// [`fence`] 的查找顺序。
 const FENCE_ALIASES: &[(&str, &str)] = &[
     ("make", "makefile"),
     ("objc", "objective-c"),
+    ("objectivec", "objective-c"),
     ("golang", "go"),
     ("docker", "dockerfile"),
     ("pwsh", "powershell"),
     ("terraform", "hcl"),
-    ("console", "shell"),
     ("octave", "matlab"),
+    ("cplusplus", "cpp"),
+    ("node", "javascript"),
+    ("nodejs", "javascript"),
+    ("python3", "python"),
+    ("py3", "python"),
+    // 终端会话记录：GitHub 上的 `console`、`shell-session` 两种写法。
+    ("console", "shell"),
+    ("shellsession", "shell"),
+    ("sh-session", "shell"),
+    ("shell-session", "shell"),
+    ("gitignore", "ignore"),
+    ("jsonc", "json"),
+    ("mdx", "markdown"),
+    ("proto3", "protobuf"),
 ];
 
 /// 返回 Markdown 代码块信息字符串指明的语言。认不出时返回 `None`。
 ///
-/// 取信息字符串的第一个单词，依次按语言 id 或名字、常用别名、扩展名查找。
+/// 取信息字符串的第一个单词，依次按语言 id 或名字、常用别名（[`FENCE_ALIASES`]）、扩展名查找。
+/// 因此 `bash`、`sh`、`js`、`py`、`c++` 这类按扩展名能认出的写法不必写进别名表。
 pub fn fence(info: &str) -> Option<&'static Language> {
     let word = info
         .split(|c: char| c.is_whitespace() || matches!(c, ',' | '{' | '}'))

@@ -414,3 +414,69 @@ fn every_language_names_a_file_of_its_own() {
     // 纯文本不对应某种文件。
     assert_eq!(detect("").file_name("untitled"), None);
 }
+
+/// 代码块信息字符串：按 id、显示名、别名和扩展名都能认出语言。
+#[test]
+fn fence_resolves_ids_names_aliases_and_extensions() {
+    // 语言 id 与状态栏显示的名字。
+    assert_eq!(fence("rust").map(|l| l.id), Some("rust"));
+    assert_eq!(fence("C++").map(|l| l.id), Some("cpp"));
+    assert_eq!(fence("Shell").map(|l| l.id), Some("shell"));
+    // 别名表。
+    for (word, id) in [
+        ("cplusplus", "cpp"),
+        ("nodejs", "javascript"),
+        ("node", "javascript"),
+        ("python3", "python"),
+        ("py3", "python"),
+        ("shellsession", "shell"),
+        ("sh-session", "shell"),
+        ("shell-session", "shell"),
+        ("gitignore", "ignore"),
+        ("jsonc", "json"),
+        ("mdx", "markdown"),
+        ("proto3", "protobuf"),
+        ("objectivec", "objective-c"),
+        ("golang", "go"),
+        ("make", "makefile"),
+        ("docker", "dockerfile"),
+        ("console", "shell"),
+    ] {
+        assert_eq!(fence(word).map(|l| l.id), Some(id), "{word}");
+    }
+    // 扩展名兜底：常见的简写不必写进别名表。
+    for (word, id) in [
+        ("bash", "shell"),
+        ("sh", "shell"),
+        ("zsh", "shell"),
+        ("js", "javascript"),
+        ("jsx", "javascript"),
+        ("py", "python"),
+        ("c++", "cpp"),
+        ("cc", "cpp"),
+        ("cxx", "cpp"),
+        ("cs", "csharp"),
+        ("ts", "typescript"),
+        ("yml", "yaml"),
+        ("tex", "latex"),
+        ("md", "markdown"),
+        ("rs", "rust"),
+    ] {
+        assert_eq!(fence(word).map(|l| l.id), Some(id), "{word}");
+    }
+    // 信息字符串只取第一个单词，前面允许有点号和花括号。
+    assert_eq!(fence("cpp {1,3}").map(|l| l.id), Some("cpp"));
+    assert_eq!(fence(".bash").map(|l| l.id), Some("shell"));
+    assert_eq!(fence("  ").map(|l| l.id), None);
+    assert_eq!(fence("foobar").map(|l| l.id), None);
+}
+
+/// 别名只用于代码块信息字符串：`find` 仍只认 id 和显示名。
+#[test]
+fn find_stays_strict() {
+    assert_eq!(find("bash").map(|l| l.id), None);
+    assert_eq!(find("cplusplus").map(|l| l.id), None);
+    assert_eq!(find("js").map(|l| l.id), None);
+    assert_eq!(find("shell").map(|l| l.id), Some("shell"));
+    assert_eq!(find("c++").map(|l| l.id), Some("cpp"));
+}
