@@ -8,12 +8,14 @@
 //! 图标以左上角定位，具体见各函数的参数说明。
 
 mod files;
+mod own;
 mod search;
 mod settings;
 mod symbols;
 mod writing;
 
 pub use files::*;
+pub use own::{LineIcon, OwnIcon};
 pub use search::*;
 pub use settings::*;
 pub use symbols::*;
@@ -163,6 +165,12 @@ pub fn info(frame: &mut Frame<'_>, center: (f32, f32), color: Color, clip: Rect)
     draw(frame, icon, center, extent, GLYPH_STROKE, color, clip);
 }
 
+/// 绘制铃铛图标，与 [`info`] 同一大小：表示提示。
+pub fn bell(frame: &mut Frame<'_>, center: (f32, f32), color: Color, clip: Rect) {
+    let (icon, extent) = (Icon::Bell, 2.0 * RING);
+    draw(frame, icon, center, extent, GLYPH_STROKE, color, clip);
+}
+
 /// 绘制完成图标，11×11：圆圈内一个勾。
 pub fn done(frame: &mut Frame<'_>, center: (f32, f32), color: Color, clip: Rect) {
     let (icon, extent) = (Icon::Success, 2.0 * RING);
@@ -261,14 +269,15 @@ fn grid(extent: f32) -> f32 {
     extent * GRID_PER_EXTENT
 }
 
-/// 返回图标 `icon` 的笔画：网格中心在 `(cx, cy)`，网格边长为 `size` 逻辑像素，绕中心顺时针转过
-/// `angle` 弧度。
+/// 返回笔画 `parts`（以网格的格为单位）在屏幕上的笔画：网格中心在 `(cx, cy)`，网格边长为
+/// `size` 逻辑像素，绕中心顺时针转过 `angle` 弧度。
 ///
-/// 未转动的图标按 [`Icon::placement`] 摆放：网格左上角先落到物理像素上，再按笔宽 `width`（逻辑
-/// 像素）与屏幕缩放 `scale` 微调位置和大小，使横线与竖线落在整数物理像素上。转动中的图标不再有
-/// 与像素对齐的直线，按原位绘制。
+/// `icon` 是这些笔画所属的内置图标，未转动时按 [`Icon::placement`] 摆放：网格左上角先落到物理
+/// 像素上，再按笔宽 `width`（逻辑像素）与屏幕缩放 `scale` 微调位置和大小，使横线与竖线落在整数
+/// 物理像素上。转动中的图标和插件自带的图标（`icon` 为 `None`）按原位绘制。
 fn shape(
-    icon: Icon,
+    parts: &[cpui_icons::Shape],
+    icon: Option<Icon>,
     (cx, cy): (f32, f32),
     size: f32,
     angle: f32,
@@ -276,7 +285,7 @@ fn shape(
     scale: f32,
 ) -> Strokes<40> {
     let (mut unit, mut origin) = (size / cpui_icons::GRID, (cx - size / 2.0, cy - size / 2.0));
-    if angle == 0.0 {
+    if let Some(icon) = icon.filter(|_| angle == 0.0) {
         let place = icon.placement(size * scale, width * scale);
         // 网格左上角取整到物理像素，微调量以物理像素计。
         let corner = |v: f32, by: f32| ((v * scale).round() + by) / scale;
@@ -298,7 +307,7 @@ fn shape(
         )
     };
     let mut out = Strokes::new();
-    for part in &icon.shapes() {
+    for part in parts {
         out.push(match *part {
             cpui_icons::Shape::Line { from, to } => {
                 let ((x0, y0), (x1, y1)) = (at(from), at(to));
@@ -348,7 +357,16 @@ fn draw_turned(
     color: Color,
     clip: Rect,
 ) {
-    let strokes = shape(icon, center, grid(extent), angle, width, frame.scale());
+    let parts = icon.shapes();
+    let strokes = shape(
+        &parts,
+        Some(icon),
+        center,
+        grid(extent),
+        angle,
+        width,
+        frame.scale(),
+    );
     frame.stroke(strokes.as_slice(), width, color, clip);
 }
 
@@ -532,17 +550,14 @@ pub fn tree_view(frame: &mut Frame<'_>, center: (f32, f32), color: Color, clip: 
 }
 
 /// 绘制「更多操作」图标，12×2：横排三个圆点，相邻圆心间距 4.5 逻辑像素，点径约 2 逻辑像素。
-///
-/// 三个点直接填充。图标集用半径 0.01 格的圆表示它们，靠 2 逻辑像素的笔画撑成实心点；换算后半径
-/// 不足 0.01 逻辑像素，路径几乎退化成一个点，1.5 倍及以下的缩放下会被光栅化抹掉（Git 提交视图的
-/// 「⋯」按钮曾因此只剩底色）。填充与缩放、笔画粗细无关。
 pub fn more(frame: &mut Frame<'_>, center: (f32, f32), color: Color, clip: Rect) {
-    const DOT: f32 = 2.0;
-    const SPACING: f32 = 4.5;
-    let (cx, cy) = center;
-    for step in [-1.0f32, 0.0, 1.0] {
-        let dot = Rect::new(cx + step * SPACING - DOT / 2.0, cy - DOT / 2.0, DOT, DOT);
-        frame.rect_clipped(dot, DOT / 2.0, color, clip);
+    // 圆点直接填充为圆角矩形。描边近乎零半径的圆在界面缩放倍数为 1 时几乎不产生像素。
+    const GAP: f32 = 4.5;
+    const RADIUS: f32 = 1.0;
+    let (x, y) = center;
+    for dx in [-GAP, 0.0, GAP] {
+        let dot = Rect::new(x + dx - RADIUS, y - RADIUS, RADIUS * 2.0, RADIUS * 2.0);
+        frame.rect_clipped(dot, RADIUS, color, clip);
     }
 }
 
@@ -820,6 +835,17 @@ pub fn split_scaled(
     draw(frame, icon, center, FRAME * k, STROKE, color, clip);
 }
 
+/// 绘制菜单项中的线条图标 `icon`：外形和笔宽与终端图标相同。
+pub fn menu(frame: &mut Frame<'_>, icon: LineIcon, center: (f32, f32), color: Color, clip: Rect) {
+    let (center, size) = (frame_center(center), grid(FRAME));
+    let scale = frame.scale();
+    let strokes = match icon {
+        LineIcon::Set(icon) => shape(&icon.shapes(), Some(icon), center, size, 0.0, STROKE, scale),
+        LineIcon::Own(own) => shape(own.shapes(), None, center, size, 0.0, STROKE, scale),
+    };
+    frame.stroke(strokes.as_slice(), STROKE, color, clip);
+}
+
 /// 绘制终端图标：与侧栏开关尺寸相同的圆角框，内部为提示符 `>_`。
 pub fn terminal(frame: &mut Frame<'_>, center: (f32, f32), color: Color, clip: Rect) {
     let icon = Icon::Terminal;
@@ -891,6 +917,3 @@ pub fn copy(frame: &mut Frame<'_>, center: (f32, f32), color: Color, clip: Rect)
 pub fn stroke(frame: &mut Frame<'_>, icon: Icon, center: (f32, f32), color: Color, clip: Rect) {
     draw(frame, icon, center, 12.0, STROKE, color, clip);
 }
-
-#[cfg(test)]
-mod tests;

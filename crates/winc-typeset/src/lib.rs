@@ -11,9 +11,7 @@ use std::sync::Arc;
 
 use cpui_render::{Color, Font, FontKind, Frame, Rect, Stroke};
 use winc_preview::image::{Picture, Pixels};
-use winc_preview::markdown::{
-    Alert, Align, Block, Inline, Item as ListItem, SourceMap, Style, TableHead,
-};
+use winc_preview::markdown::{Alert, Align, Block, Inline, Item as ListItem, SourceMap, Style};
 use winc_syntax::TokenKind;
 
 /// 一张图片的状态。

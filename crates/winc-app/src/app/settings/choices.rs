@@ -46,24 +46,6 @@ impl App {
         });
     }
 
-    /// 滚轮调预览正文的字号一档：写进 `markdown.size`（与设置页的「Markdown 字号」同一个值），
-    /// 到上下限时由提示条说明当前字号。
-    pub(in crate::app) fn step_markdown_font_size(&mut self, up: bool) {
-        use crate::app::preview::markdown::laid::body_size;
-        let before = body_size(self);
-        self.config.markdown_size = super::stepper::stepped_markdown_size(self, up);
-        let now = body_size(self);
-        if now == before {
-            let size = now.to_string();
-            self.flash(t!("settings-font-size-limit", size = size));
-            return;
-        }
-        self.save_config();
-        self.relayout();
-        let size = now.to_string();
-        self.flash(t!("settings-font-size", size = size));
-    }
-
     /// 按档位（[`ZOOM_STEPS`]）放大或缩小界面（`up` 为 `true` 时放大），`up` 为 `None` 时还原为
     /// 100%。
     ///
@@ -107,9 +89,11 @@ impl App {
     ///
     /// 界面语言对整个进程生效，各窗口在下一帧使用新语言的文案；菜单栏在下次启动时更新。
     pub(in crate::app) fn set_locale_choice(&mut self, choice: winc_i18n::LocaleChoice) {
-        let changed = self.config.language != Some(choice);
+        let old_locale = crate::current_locale();
+        let next_locale = choice.resolve();
+        let changed = self.config.language != Some(choice) || old_locale != next_locale;
         self.config.language = Some(choice);
-        if crate::set_locale(choice.resolve()) {
+        if crate::set_locale(next_locale) {
             // 汉字改按新的语言选字形，字体要重新加载；新字体总能加载，失败时留着原来的字体。
             let _ = self.apply_fonts();
         }

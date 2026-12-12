@@ -42,39 +42,6 @@ pub struct LeafRange {
     pub table: bool,
 }
 
-/// 表格的表头：在第一行、在第一列，或没有。
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash)]
-pub enum TableHead {
-    /// 没有表头，各行同样。
-    #[default]
-    None,
-    /// 第一行是表头。
-    Row,
-    /// 第一列是表头：键在左、值在右的竖排（见 `front`）。
-    Column,
-}
-
-/// 段落和列表项中单个换行（软换行）的显示方式；标题、表格中总是按空格连接。
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash)]
-pub enum SoftBreaks {
-    /// 显示为换行，与原文的行对应。
-    #[default]
-    Lines,
-    /// 按空格连接，中日韩文字之间不加空格；行尾两个空格或反斜杠才换行（严格换行）。
-    Joined,
-}
-
-/// 解析的显示选项：软换行的显示方式、front matter 表格的排列方向。
-///
-/// 改任何一项都要重新解析，局部重解析沿用同一份选项。
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash)]
-pub struct Options {
-    /// 段落、列表项中软换行的显示方式。
-    pub soft_breaks: SoftBreaks,
-    /// front matter 的表格是否竖向排列：每行一对「键 | 值」，而不是把各键当作表头。
-    pub front_vertical: bool,
-}
-
 /// 解析完成的 Markdown 文档。
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub struct Markdown {
@@ -104,7 +71,7 @@ pub struct Markdown {
     has_toc: bool,
     /// 是否已通过 [`Markdown::with_blank_lines`] 插入块间空行段落。
     blank_lines: bool,
-    /// 解析时的显示选项，局部重解析沿用。
+    /// 解析选项，局部重解析沿用。
     options: Options,
 }
 
@@ -344,9 +311,9 @@ pub enum Block {
     Quote(Option<Alert>, Vec<Block>),
     /// 列表：有序列表的起始编号，无序列表为 `None`。
     List(Option<u64>, Vec<Item>),
-    /// 表格：各列的对齐方式、各行单元格、表头在哪（Markdown 的表格在第一行，HTML 写的看第一行
-    /// 是不是 `<th>`，front matter 竖排在第一列）。
-    Table(Vec<Align>, Vec<Vec<Inline>>, TableHead),
+    /// 表格：各列的对齐方式、各行单元格、第一行是不是表头（Markdown 的表格总是，HTML 写的
+    /// 看第一行是不是 `<th>`）。
+    Table(Vec<Align>, Vec<Vec<Inline>>, bool),
     /// 单独成行的公式（`$$…$$`、```` ```math ````）：LaTeX 原文（见 [`math`]）和公式在原文中的
     /// 起点（字节偏移，解析完成后相对所在的顶层块）。
     Math(String, usize),
@@ -603,11 +570,11 @@ pub fn parse(text: &str) -> Markdown {
     parse_with(text, Options::default())
 }
 
-/// 解析 `text`，按 `options` 显示。
-pub fn parse_with(text: &str, options: Options) -> Markdown {
+/// 解析 `text`，按 `options` 显示；只给出软换行的显示方式时也可以直接传 [`SoftBreaks`]。
+pub fn parse_with(text: &str, options: impl Into<Options>) -> Markdown {
     let mut builder = Builder {
         source: text,
-        options,
+        options: options.into(),
         ..Builder::default()
     };
     let input = emphasis::Input::new(text);
@@ -688,7 +655,7 @@ struct Builder<'s> {
     end: usize,
     /// 最近一个软换行在原文中的位置：换成的换行或空格对应这里。
     soft_at: usize,
-    /// 软换行的显示方式与 front matter 表格的排列方向。
+    /// 解析选项。
     options: Options,
     /// 正在收集的代码块与原文的对照。
     code_map: SourceMap,
@@ -1235,10 +1202,6 @@ impl Builder<'_> {
             TagEnd::Table => {
                 self.finish_inline();
                 if let Some(Container::Table(aligns, rows, _, head)) = self.stack.pop() {
-                    let head = match head {
-                        true => TableHead::Row,
-                        false => TableHead::None,
-                    };
                     self.push_block(Block::Table(aligns, rows, head));
                 }
             }
@@ -1496,6 +1459,7 @@ mod incremental;
 mod item;
 mod list;
 mod mark;
+mod parse_options;
 mod shrink;
 pub mod syntax;
 mod table_math;
@@ -1509,6 +1473,7 @@ pub mod paragraph;
 pub mod resize;
 mod sections;
 pub use list::{ListItems, OrderedList, split_list_items};
+pub use parse_options::{Options, SoftBreaks};
 pub use sections::Section;
 #[cfg(test)]
 mod corpus;

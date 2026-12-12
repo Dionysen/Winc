@@ -180,7 +180,7 @@ pub(crate) struct MarkdownPreview {
     checked: Option<u64>,
     /// 正在后台解析的版本号（`revision`）。
     pending: Option<u64>,
-    /// 最近一次解析所用的显示选项，见 [`App::markdown_options`]。
+    /// 最近一次解析所用的选项，见 [`App::markdown_options`]。
     options: markdown::Options,
     /// 最近一次解析当前文档所用的时间（含拼接整段文字）；尚未解析过时为 `None`。
     ///
@@ -225,6 +225,8 @@ pub(crate) struct MarkdownPreview {
     /// 鼠标进入标题指示条的时刻，满 `TOC_HOVER_DELAY` 后列表展开；
     /// 不在指示条和标题列表上时为 `None`。
     pub toc_rest: Option<std::time::Instant>,
+    /// 刚复制过的代码块（排版结果中的那段文字）和提示「已复制」显示到的时刻。
+    pub copied: Option<(std::sync::Arc<str>, std::time::Instant)>,
     /// 本次停留是否已展开标题列表。
     pub toc_shown: bool,
     /// 鼠标进入（`true`）或离开（`false`）标题指示条时指示条加深、变淡的时钟；不在过渡中时为
@@ -444,6 +446,7 @@ impl Default for MarkdownPreview {
             pending_anchor: None,
             toc_fade: None,
             toc_rest: None,
+            copied: None,
             toc_shown: false,
             toc_glow: None,
             toc_left: 0.0,
@@ -656,9 +659,9 @@ pub(crate) fn shown_area(app: &App) -> Option<cpui_render::Rect> {
 }
 
 impl App {
-    /// 设置中的解析显示选项：软换行的方式（`markdown.strictLineBreaks`）与 front matter 表格的
-    /// 排列方向（`markdown.frontVertical`）。与上次解析所用的不同时作废解析结果，下一次绘制前
-    /// 按新的选项重新解析。
+    /// 设置中的解析选项：软换行的显示方式（`markdown.strictLineBreaks`）和 front matter 的排法
+    /// （`markdown.frontVertical`）。与上次解析所用的不同时作废解析结果，下一次绘制前按新的选项
+    /// 重新解析。
     fn markdown_options(&mut self) -> markdown::Options {
         let wanted = markdown::Options {
             soft_breaks: match self.config.markdown_strict_breaks {
@@ -1063,11 +1066,6 @@ impl App {
     /// front matter 的表格是否竖向排列（`markdown.frontVertical`，默认为否）。
     pub(crate) fn markdown_front_vertical_on(&self) -> bool {
         self.config.markdown_front_vertical == Some(true)
-    }
-
-    /// 预览中是否可以用修饰键 + 滚轮调整字号（`markdown.ctrlWheelZoom`，默认为是）。
-    pub(crate) fn markdown_ctrl_wheel_zoom_on(&self) -> bool {
-        self.config.markdown_ctrl_wheel_zoom != Some(false)
     }
 
     /// 代码块是否描一道边框（`markdown.codeBlockBorder`，默认为是）。

@@ -8,7 +8,7 @@ impl Cx<'_, '_> {
         &mut self,
         aligns: &[Align],
         rows: &[Vec<Inline>],
-        head: TableHead,
+        head: bool,
         x: f32,
         y: f32,
         width: f32,
@@ -34,12 +34,8 @@ impl Cx<'_, '_> {
         }
         let line = self.line_height;
         let radius = self.table_radius;
-        // 表头在第一行或第一列：表头的单元格加粗，并铺一层底色。
-        let header = |row: usize, col: usize| match head {
-            TableHead::None => false,
-            TableHead::Row => row == 0,
-            TableHead::Column => col == 0,
-        };
+        // 表头在第一行（Markdown 表格总是，HTML 表格可能没有）：表头的单元格加粗，并铺一层底色。
+        let header = |row: usize, _col: usize| head && row == 0;
         let para = |bold: bool, col: usize| Para {
             size: base,
             bold,
@@ -120,7 +116,7 @@ impl Cx<'_, '_> {
             }
             let row_h = row_h.max(base * line) + pad_y * 2.0;
             // 表头铺底色（上方两角与外框同为圆角），与正文各行区分；正文各行之间只有横线。
-            if head == TableHead::Row && r == 0 {
+            if head && r == 0 {
                 out.insert(
                     start,
                     Item::Corners {
@@ -132,17 +128,6 @@ impl Cx<'_, '_> {
             }
             top += row_h;
             lines.push(top);
-        }
-        // 表头列同样铺底色：左侧两角与外框同为圆角，竖直方向贯穿整张表。
-        if head == TableHead::Column {
-            out.insert(
-                first_item,
-                Item::Corners {
-                    rect: Rect::new(x, y, widths[0], top - y + 1.0),
-                    color: self.colors.table_head,
-                    radii: [radius, 0.0, 0.0, radius],
-                },
-            );
         }
         // 边框：圆角的外框，行之间一道横线；列之间不画竖线，按单元格的内边距区分各列。
         for &line_y in &lines[1..lines.len() - 1] {

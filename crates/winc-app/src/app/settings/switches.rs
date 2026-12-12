@@ -10,7 +10,8 @@ impl App {
                 self.config.files_trim_trailing_whitespace == Some(true)
             }
             Setting::InsertFinalNewline => self.config.files_insert_final_newline == Some(true),
-            Setting::FormatOnSave => self.config.format_on_save == Some(true),
+            Setting::FormatOnSave => (self.config.format_on_save)
+                .unwrap_or_else(|| !self.plugin_format_on_save_languages().is_empty()),
             Setting::FixOnSave => self.config.fix_on_save == Some(true),
             Setting::LspAutoStart => self.config.lsp_auto_start == Some(true),
             Setting::LspInlayHints => self.lsp_inlays_enabled(),
@@ -43,6 +44,8 @@ impl App {
             Setting::CursorBlinking => self.config.cursor_blinking != Some(false),
             Setting::EditorLigatures => self.config.editor_font_ligatures == Some(true),
             Setting::ItalicComments => self.italic_comments(),
+            Setting::WheelZoom => self.config.wheel_zoom != Some(false),
+            Setting::HttpResponseBeside => self.config.http_split_response == Some(true),
             Setting::Outline => self.config.outline != Some(false),
             Setting::LineNumbers => self.line_numbers_shown(),
             Setting::DiffInline => self.config.diff_inline == Some(true),
@@ -70,7 +73,6 @@ impl App {
             Setting::MarkdownTableBleed => self.markdown_table_bleed_on(),
             Setting::MarkdownCodeBlockBorder => self.markdown_code_block_border_on(),
             Setting::MarkdownFrontVertical => self.markdown_front_vertical_on(),
-            Setting::MarkdownCtrlWheelZoom => self.config.markdown_ctrl_wheel_zoom != Some(false),
             Setting::MarkdownFitTables => self.config.markdown_fit_tables == Some(true),
             Setting::MarkdownLineNumbers => self.config.markdown_line_numbers != Some(false),
             Setting::MarkdownStrictBreaks => self.config.markdown_strict_breaks == Some(true),
@@ -107,6 +109,14 @@ impl App {
             Setting::TerminalModule => self.terminal_enabled(),
             Setting::RemoteModule => self.remote_enabled(),
             Setting::LspModule => self.lsp_enabled(),
+            Setting::PluginsModule => self.plugins_enabled(),
+            Setting::PluginCheckUpdates => self.config.plugins_check_updates != Some(false),
+            Setting::Plugin(index) | Setting::PluginHeader(index) => self.plugin_on(index),
+            Setting::PluginValue(..) => {
+                self.plugin_value(setting)
+                    .and_then(winc_config::Json::as_bool)
+                    == Some(true)
+            }
             Setting::RemoteRememberPasswords => self.config.remote_remember_passwords == Some(true),
             Setting::RemoteGitIdentity => self.config.remote_git_identity == Some(true),
             Setting::ExplorerMenu => self.settings.integration.menu,
@@ -197,6 +207,8 @@ impl App {
             Setting::CursorBlinking => self.config.cursor_blinking = Some(on),
             Setting::EditorLigatures => self.config.editor_font_ligatures = Some(on),
             Setting::ItalicComments => self.config.editor_italic_comments = Some(on),
+            Setting::WheelZoom => self.config.wheel_zoom = Some(on),
+            Setting::HttpResponseBeside => self.config.http_split_response = Some(on),
             Setting::Outline => self.config.outline = Some(on),
             Setting::LineNumbers => self.config.line_numbers = Some(on),
             Setting::DiffInline => self.config.diff_inline = Some(on),
@@ -221,7 +233,6 @@ impl App {
             Setting::MarkdownTableBleed => self.config.markdown_table_bleed = Some(on),
             Setting::MarkdownCodeBlockBorder => self.config.markdown_code_block_border = Some(on),
             Setting::MarkdownFrontVertical => self.config.markdown_front_vertical = Some(on),
-            Setting::MarkdownCtrlWheelZoom => self.config.markdown_ctrl_wheel_zoom = Some(on),
             Setting::MarkdownFitTables => self.config.markdown_fit_tables = Some(on),
             Setting::MarkdownLineNumbers => self.config.markdown_line_numbers = Some(on),
             Setting::MarkdownStrictBreaks => self.config.markdown_strict_breaks = Some(on),
@@ -267,6 +278,14 @@ impl App {
             Setting::TerminalModule => self.config.terminal_enabled = Some(on),
             Setting::RemoteModule => self.config.remote_enabled = Some(on),
             Setting::LspModule => self.config.lsp_enabled = Some(on),
+            Setting::PluginsModule => self.config.plugins_enabled = Some(on),
+            Setting::PluginCheckUpdates => self.config.plugins_check_updates = Some(on),
+            Setting::Plugin(index) | Setting::PluginHeader(index) => {
+                return self.set_plugin(index, on);
+            }
+            Setting::PluginValue(..) => {
+                return self.set_plugin_value(setting, winc_config::Json::Bool(on));
+            }
             Setting::RemoteGitIdentity => self.config.remote_git_identity = Some(on),
             Setting::RemoteRememberPasswords => {
                 self.config.remote_remember_passwords = Some(on);
@@ -384,6 +403,12 @@ impl App {
                 true => self.prepare_remote_servers(false),
                 false => self.stop_remote(),
             }
+        }
+        if matches!(
+            setting,
+            Setting::PluginsModule | Setting::PluginCheckUpdates
+        ) {
+            self.plugins_config_changed();
         }
         if setting == Setting::LspModule {
             self.lsp_module_changed();

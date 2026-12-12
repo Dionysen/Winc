@@ -151,6 +151,7 @@ impl Cx<'_, '_> {
     ///
     /// 提示色 14% 的底色、4 逻辑像素圆角，没有边框和竖条；左上角是 1.25 字号大小的图标与同色
     /// 粗体标题，正文在下一行、占满整张卡片，用正文颜色。
+    #[allow(clippy::too_many_arguments)]
     fn alert(
         &mut self,
         alert: Alert,

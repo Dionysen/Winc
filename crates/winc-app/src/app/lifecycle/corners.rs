@@ -4,7 +4,7 @@ use super::*;
 
 /// 与窗口圆角同心的卡片圆角，相对窗口圆角半径的下限（比例）。
 ///
-/// 取自调参：Windows 11 的窗口圆角为 8，减去卡片外边距 `ISLAND_MARGIN`（6）后只剩 2，
+/// 取自调参：Windows 11 的窗口圆角为 8，减去卡片外边距 `DEFAULT_ISLAND_MARGIN`（6）后只剩 2，
 /// 卡片的角接近直角；取一半时为 4，仍能看出圆角。
 const MIN_CONCENTRIC: f32 = 0.5;
 
