@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
+  <channel>
+    <title>winc</title>
+    <item>
+      <title>0.2.992-mine.1</title>
+      <sparkle:version>0.2.992-mine.1</sparkle:version>
+      <sparkle:shortVersionString>0.2.992-mine.1</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>11.0</sparkle:minimumSystemVersion>
+      <enclosure url="https://dionysen.github.io/Winc/beta/Winc-0.2.992-mine.1-macos-arm64.dmg" length="12616998" type="application/octet-stream" sparkle:os="macos" arch="arm64" sparkle:edSignature="1CTIFBG1WjH94Tj0zenfozZM2iWyZVPoRWwlBb+TmNotih8gHsvSfTSlPNXKll/g0qwQDLni8bxdE7S6XrhDCg=="/>
+    </item>
+  </channel>
+</rss>
+<!-- sparkle-signatures:
+edSignature: dDdoHKQSh0wrnyDOynxH0ifeb3Xb3Fn8++DYz5vsBF52Rsspx4ywJJ2KsxI0j1G+zSE2PAn6AVPlzpXr6HNTCg==
+length: 739
+-->

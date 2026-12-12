@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
+  <channel>
+    <title>winc</title>
+    <item>
+      <title>0.2.992-mine.1</title>
+      <sparkle:version>0.2.992-mine.1</sparkle:version>
+      <sparkle:shortVersionString>0.2.992-mine.1</sparkle:shortVersionString>
+      <enclosure url="https://dionysen.github.io/Winc/beta/Winc-0.2.992-mine.1-windows-arm64-setup.exe" length="8651860" type="application/octet-stream" sparkle:os="windows" arch="aarch64" installer="nsis" sparkle:edSignature="8X+PMypUkB/gS/OZ+qMtx5fGU9wqrILjQgbYGO0O9AH7LosQep1hbFHgUSGi9oCxxKhbWS/5+kifJzZ4tOaPBg=="/>
+    </item>
+    <item>
+      <title>0.2.992-mine.1</title>
+      <sparkle:version>0.2.992-mine.1</sparkle:version>
+      <sparkle:shortVersionString>0.2.992-mine.1</sparkle:shortVersionString>
+      <enclosure url="https://dionysen.github.io/Winc/beta/Winc-0.2.992-mine.1-windows-arm64.msi" length="12740487" type="application/octet-stream" sparkle:os="windows" arch="aarch64" installer="msi" sparkle:edSignature="Gtes6AMoQg0PllOKTjr5WgxPSaZzYzhJqOXY1zAlIR9oZHZbHckO7eD9DE37oXMClrJFPYJUd5k/81SpZqzxCw=="/>
+    </item>
+  </channel>
+</rss>
+<!-- sparkle-signatures:
+edSignature: YGWc5K7QEIKGJcB7PffUzOLFC6UXEPd/ef1Paekb7B/QjTfhFiBZpv11ZcvHF/qg53px1t3jZhXR5wVQkHz0Bw==
+length: 1201
+-->
