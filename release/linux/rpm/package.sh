@@ -8,7 +8,9 @@ cd "$(dirname "$0")/../../.."
 source release/linux/target.sh
 version="$(node release/common/version.mjs)"
 # RPM versions cannot contain `-`; `~` sorts prereleases before the final release, as in the deb.
-rpm_version="${version//-/~}"
+# A literal `~` in the replacement: written directly, bash expands it to the home directory.
+tilde='~'
+rpm_version="${version//-/$tilde}"
 release_dir="target/$target/release"
 workdir="$(mktemp -d)"
 trap 'rm -rf -- "$workdir"' EXIT
