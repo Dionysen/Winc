@@ -1,0 +1,180 @@
+name: Publish update channel
+
+# Copy a published release's assets into this repository's GitHub Pages site, where the application
+# reads its update feed: `<site>/beta/appcast-<platform>.xml` for a prerelease version and
+# `<site>/appcast-<platform>.xml` for a stable one, with the packages they list beside them.
+#
+# The base URL is the one built into the app (`release/common/config.mjs`), so both must agree.
+# Every remote server of every version stays published: an installed version downloads its own
+# servers from the channel whenever it meets a new kind of SSH host. Packages of older versions are
+# pruned to keep the site under the GitHub Pages size limit.
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing release tag to publish, such as v0.2.992-mine.1"
+        type: string
+        required: true
+
+permissions:
+  contents: write
+
+# Publications are serialised: each one rebases the site branch on the previous one.
+concurrency:
+  group: publish-channel
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish channel
+    runs-on: ubuntu-24.04
+    env:
+      TAG: ${{ inputs.tag || github.event.release.tag_name }}
+      # Packages of earlier versions to keep beside the current one.
+      KEEP_VERSIONS: "5"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Resolve the version and its channel
+        id: channel
+        run: |
+          set -euo pipefail
+          version="$(node release/common/version.mjs)"
+          if [[ "$TAG" != "v${version}" ]]; then
+            echo "::error::tag $TAG does not match the VERSION file (${version}); run this on the tag"
+            exit 1
+          fi
+          if [[ "$version" == *-* ]]; then
+            echo "dir=beta" >> "$GITHUB_OUTPUT"
+          else
+            echo "dir=" >> "$GITHUB_OUTPUT"
+          fi
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+
+      - name: Download the release assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: gh release download "$TAG" --dir "$RUNNER_TEMP/assets" --clobber
+
+      - name: Check out the site branch
+        run: |
+          set -euo pipefail
+          site="$RUNNER_TEMP/site"
+          if git ls-remote --exit-code --heads origin gh-pages >/dev/null 2>&1; then
+            git clone --depth=1 --branch gh-pages \
+              "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "$site"
+          else
+            mkdir -p "$site"
+            git -C "$site" init -q
+            git -C "$site" checkout -q -b gh-pages
+          fi
+          git -C "$site" config user.name "github-actions[bot]"
+          git -C "$site" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Write the release notes
+        env:
+          CHANNEL_DIR: ${{ steps.channel.outputs.dir }}
+          VERSION: ${{ steps.channel.outputs.version }}
+        run: |
+          set -euo pipefail
+          site="$RUNNER_TEMP/site"
+          notes="$RUNNER_TEMP/notes-new.md"
+          previous="$(git describe --tags --abbrev=0 "$TAG^" 2>/dev/null || true)"
+          {
+            printf '## %s · %s\n\n' "$VERSION" "$(date -u +%Y-%m-%d)"
+            if [[ -n "$previous" ]]; then
+              git log --no-merges --pretty='- %s' "$previous..$TAG"
+            else
+              git log --no-merges --pretty='- %s' "$TAG"
+            fi
+            printf '\n'
+            # Everything announced before this version, newest first.
+            [[ -f "$site/notes/en.md" ]] && cat "$site/notes/en.md"
+          } > "$notes"
+          # Both languages are served from the same list; the app picks the file by system language.
+          mkdir -p "$site/notes"
+          cp "$notes" "$site/notes/en.md"
+          cp "$notes" "$site/notes/zh-cn.md"
+
+      - name: Copy the channel files
+        env:
+          CHANNEL_DIR: ${{ steps.channel.outputs.dir }}
+          VERSION: ${{ steps.channel.outputs.version }}
+        run: |
+          set -euo pipefail
+          assets="$RUNNER_TEMP/assets"
+          target="$RUNNER_TEMP/site${CHANNEL_DIR:+/$CHANNEL_DIR}"
+          mkdir -p "$target"
+          # Appcasts, the packages they list, the checksums and every remote server.
+          for file in appcast-*.xml SHA256SUMS \
+            "Winc-$VERSION"-*.dmg "Winc-$VERSION"-*.AppImage \
+            "Winc-$VERSION"-*-setup.exe "Winc-$VERSION"-*.msi \
+            winc-server-*; do
+            for path in "$assets"/$file; do
+              if [[ -e "$path" ]]; then
+                cp "$path" "$target/"
+              fi
+            done
+          done
+          touch "$RUNNER_TEMP/site/.nojekyll"
+
+      - name: Prune old packages
+        env:
+          CHANNEL_DIR: ${{ steps.channel.outputs.dir }}
+        run: |
+          set -euo pipefail
+          target="$RUNNER_TEMP/site${CHANNEL_DIR:+/$CHANNEL_DIR}"
+          [[ -d "$target" ]] || exit 0
+          # Remote servers of every version stay: older installs download theirs on demand.
+          mapfile -t versions < <(ls "$target" |
+            sed -n 's/^Winc-\(.*\)-\(macos\|linux\|windows\)-.*/\1/p' | sort -u -V)
+          excess=$(( ${#versions[@]} - KEEP_VERSIONS ))
+          if (( excess <= 0 )); then
+            exit 0
+          fi
+          for version in "${versions[@]:0:excess}"; do
+            echo "pruning $version"
+            find "$target" -maxdepth 1 -name "Winc-$version-*" -delete
+          done
+
+      - name: Write the landing page
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/site/index.html" <<'HTML'
+          <!doctype html>
+          <meta charset="utf-8">
+          <title>winc update channel</title>
+          <style>body{font:16px/1.6 system-ui,sans-serif;max-width:38rem;margin:4rem auto;padding:0 1rem}</style>
+          <h1>winc update channel</h1>
+          <p>This site serves the in-app update feeds. Install a build from the releases page; it
+          updates itself from here.</p>
+          <ul>
+            <li><a href="./notes/en.md">Release notes</a></li>
+            <li><a href="./beta/appcast-macos-arm64.xml">macOS · Apple silicon</a></li>
+            <li><a href="./beta/appcast-macos-x86_64.xml">macOS · Intel</a></li>
+            <li><a href="./beta/appcast-linux.xml">Linux · x86_64</a></li>
+            <li><a href="./beta/appcast-linux-arm64.xml">Linux · ARM64</a></li>
+            <li><a href="./beta/appcast-windows.xml">Windows · x86_64</a></li>
+            <li><a href="./beta/appcast-windows-arm64.xml">Windows · ARM64</a></li>
+          </ul>
+          HTML
+          touch "$RUNNER_TEMP/site/.nojekyll"
+
+      - name: Commit and push the site
+        run: |
+          set -euo pipefail
+          site="$RUNNER_TEMP/site"
+          git -C "$site" add -A
+          if git -C "$site" diff --cached --quiet; then
+            echo "the channel already carries $TAG"
+            exit 0
+          fi
+          git -C "$site" commit -q -m "channel: $TAG"
+          git -C "$site" push -q origin gh-pages
+          echo "Published $TAG to the update channel." >> "$GITHUB_STEP_SUMMARY"

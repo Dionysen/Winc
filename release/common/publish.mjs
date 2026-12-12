@@ -89,7 +89,7 @@ ${archX64 ? `| Arch Linux · x86_64 | \`${archX64.name}\` |\n` : ""}${archArm64 
 | Windows · ARM64 · MSI | \`${stem}-windows-arm64.msi\` |
 | Windows · ARM64 · Portable | \`${stem}-windows-arm64-portable.zip\` |
 
-Checksums are in \`SHA256SUMS\`. The signed \`appcast-*.xml\` files are the in-app update feeds deployed to winc.si, and the \`winc-server-*\` files are the remote servers Winc downloads from there for SSH hosts.
+Checksums are in \`SHA256SUMS\`. The signed \`appcast-*.xml\` files are the in-app update feeds deployed to this repository's update channel, and the \`winc-server-*\` files are the remote servers Winc downloads from that channel for SSH hosts.
 `;
 }
 

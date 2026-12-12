@@ -19,15 +19,23 @@ export function msiVersion(version) {
   return `${core}.${revision}`;
 }
 
-// The update channel served by winc.si. Packages and appcasts are deployed under its URL; a
+// The update channel this repository publishes. Packages and appcasts are deployed under its URL; a
 // prerelease version (with "-", such as 1.2.0-beta.1) goes to the beta channel.
+//
+// `WINC_CHANNEL_BASE` overrides it for a build that serves its own channel; without it the base is
+// the GitHub Pages site of this repository (see FORK-RELEASE.md). The deployment workflow in
+// `.github/workflows/appcast-pages.yml` writes exactly this layout.
 export const channelOf = (version) => version.includes("-") ? "beta" : "stable";
-export const channelBase = (version) => `https://winc.si/releases${channelOf(version) === "beta" ? "/beta" : ""}`;
+const CHANNEL_BASE = (process.env.WINC_CHANNEL_BASE || "https://dionysen.github.io/Winc").replace(/\/+$/, "");
+export const channelBase = (version) => `${CHANNEL_BASE}${channelOf(version) === "beta" ? "/beta" : ""}`;
+
+// A fork installs beside the official build only when its bundle identifier differs.
+const IDENTIFIER = process.env.WINC_IDENTIFIER || "com.dionysen.winc";
 
 function releaseConfig({ version, thumbprint, key }) {
   if (thumbprint && !/^[0-9A-Fa-f]{40}$/.test(thumbprint)) throw new Error("--thumbprint must be a 40-digit SHA-1 certificate thumbprint");
   return {
-    version, channel: channelOf(version), productName: "winc", identifier: "com.deeix.winc",
+    version, channel: channelOf(version), productName: "winc", identifier: IDENTIFIER,
     msiVersion: msiVersion(version), certificateThumbprint: thumbprint?.toUpperCase() ?? "",
     updateChannels: `${channelOf(version)}=${channelBase(version)}`, updatePublicKey: publicKey(key),
   };
