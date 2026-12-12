@@ -86,16 +86,20 @@ jobs:
           site="$RUNNER_TEMP/site"
           notes="$RUNNER_TEMP/notes-new.md"
           previous="$(git describe --tags --abbrev=0 "$TAG^" 2>/dev/null || true)"
+          # Bounded on both sides: the first release of a fork has no previous tag, and its whole
+          # history would otherwise become one section of the notes.
           {
             printf '## %s · %s\n\n' "$VERSION" "$(date -u +%Y-%m-%d)"
             if [[ -n "$previous" ]]; then
-              git log --no-merges --pretty='- %s' "$previous..$TAG"
+              git log -n 100 --no-merges --pretty='- %s' "$previous..$TAG"
             else
-              git log --no-merges --pretty='- %s' "$TAG"
+              git log -n 100 --no-merges --pretty='- %s' "$TAG"
             fi
             printf '\n'
             # Everything announced before this version, newest first.
-            [[ -f "$site/notes/en.md" ]] && cat "$site/notes/en.md"
+            if [[ -f "$site/notes/en.md" ]]; then
+              head -n 300 "$site/notes/en.md"
+            fi
           } > "$notes"
           # Both languages are served from the same list; the app picks the file by system language.
           mkdir -p "$site/notes"
