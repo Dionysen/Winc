@@ -14,7 +14,7 @@ mod finder;
 /// 应用的标识。
 ///
 /// 系统按这个标识区分应用（权限、默认打开方式、Launch Services）。
-const BUNDLE_ID: &str = "com.deeix.winc";
+const BUNDLE_ID: &str = "com.dionysen.winc";
 
 /// 应用的显示名：菜单栏、访达、程序坞、「打开方式」和更新窗口里写的名字，也是 dmg 的卷名。
 ///
@@ -993,7 +993,7 @@ const TEXT_EXTENSIONS: &[&str] = &[
 ];
 
 /// Winc 的项目文件（`.winc-project`）的系统类型，由本应用声明（见 [`exported_types`]）。
-const PROJECT_TYPE: &str = "com.deeix.winc.project";
+const PROJECT_TYPE: &str = "com.dionysen.winc.project";
 
 /// 生成 `UTExportedTypeDeclarations` 的各项：Winc 的项目文件，遵从 `public.json`。
 fn exported_types() -> String {
