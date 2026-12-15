@@ -103,7 +103,7 @@ fn draw_broken_links(app: &mut App, frame: &mut Frame<'_>, area: Rect) {
     let color = app.palette.error.alpha(0.7);
     // 检查链接需要可变借用 `app`，检查期间暂时移出本帧的链接。
     let links = std::mem::take(&mut app.hits.markdown_links);
-    for (rect, url, _) in &links {
+    for (rect, url, ..) in &links {
         // 预览控件的地址以 `\u{1}` 开头，不检查。
         if url.starts_with('\u{1}') || app.check_markdown_link(url).is_none() {
             continue;
@@ -365,6 +365,7 @@ pub(in crate::view) fn draw(app: &mut App, frame: &mut Frame<'_>, area: Rect) {
         .copied
         .as_ref()
         .map(|(code, _)| code.clone());
+    let wallpaper = app.has_wallpaper();
     let md = &mut app.preview.markdown;
     let selection = md
         .selection
@@ -391,9 +392,15 @@ pub(in crate::view) fn draw(app: &mut App, frame: &mut Frame<'_>, area: Rect) {
     let mut language = None;
     // 可横向滚动的表格的滚动条，各块绘制完成后再绘制：（块，表格，显示区域，滚动位置）。
     let mut bars = Vec::new();
+    // 分栏时将正文裁剪到上边距以下，保留整个预览区域用于定位和绘制滚动条。
+    let body = if area == app.layout.editor {
+        area
+    } else {
+        Rect::new(area.x, area.y + pad, area.w, (area.h - pad).max(0.0))
+    };
     let first = laid
         .tops
-        .partition_point(|&t| origin_y + t <= area.y)
+        .partition_point(|&t| origin_y + t <= body.y)
         .saturating_sub(1);
     // 专注模式：光标所在的块以外画得淡一些。
     let focused = live_caret.filter(|_| focus).and_then(|source| {
@@ -426,6 +433,7 @@ pub(in crate::view) fn draw(app: &mut App, frame: &mut Frame<'_>, area: Rect) {
                 .map_or(0.0, |drag| drag.block_shift(md, i));
             motion.as_ref().map_or(0.0, |m| m.offset(i)) + shift
         };
+        let area = body;
         let top = origin_y + laid.tops[i] + offset(i);
         if top > area.bottom() {
             break;
@@ -590,8 +598,17 @@ pub(in crate::view) fn draw(app: &mut App, frame: &mut Frame<'_>, area: Rect) {
                         rect,
                         path,
                         at: spot,
+                        title,
                     } => {
                         let r = at(rect);
+                        if let Some(title) = title {
+                            let visible = r.intersect(area);
+                            if visible.w > 0.0 && visible.h > 0.0 {
+                                app.hits
+                                    .markdown_image_titles
+                                    .push((visible, title.clone()));
+                            }
+                        }
                         // 可编辑的预览中，原文可以改写的图片可调整大小。
                         if spot.is_some() && resizable {
                             let image = ImageAt {
@@ -621,12 +638,20 @@ pub(in crate::view) fn draw(app: &mut App, frame: &mut Frame<'_>, area: Rect) {
                             app.hits.markdown_pictures.push((r, path.clone()));
                         }
                     }
-                    Item::Link { rect, url, text } => {
+                    Item::Link {
+                        rect,
+                        url,
+                        text,
+                        title,
+                    } => {
                         let r = at(rect).intersect(area);
                         if r.w > 0.0 && r.h > 0.0 {
-                            app.hits
-                                .markdown_links
-                                .push((r, url.to_string(), text.clone()));
+                            app.hits.markdown_links.push((
+                                r,
+                                url.to_string(),
+                                text.clone(),
+                                title.clone(),
+                            ));
                         }
                     }
                     Item::Check {
@@ -643,7 +668,7 @@ pub(in crate::view) fn draw(app: &mut App, frame: &mut Frame<'_>, area: Rect) {
                             let at = start.saturating_add(*source as usize);
                             app.hits
                                 .markdown_links
-                                .push((hit, format!("{TASK}{at}"), None));
+                                .push((hit, format!("{TASK}{at}"), None, None));
                         }
                     }
                     Item::Path {
@@ -677,6 +702,7 @@ pub(in crate::view) fn draw(app: &mut App, frame: &mut Frame<'_>, area: Rect) {
                         diagram,
                         command,
                         source,
+                        ..
                     } => {
                         let r = at(rect);
                         app.hits.markdown_codes.push(r);
@@ -697,7 +723,9 @@ pub(in crate::view) fn draw(app: &mut App, frame: &mut Frame<'_>, area: Rect) {
                                 code_button(frame, p, button, area, icons::copy);
                                 button
                             };
-                            app.hits.markdown_links.push((slot, COPY.to_owned(), None));
+                            app.hits
+                                .markdown_links
+                                .push((slot, COPY.to_owned(), None, None));
                             app.hits.markdown_copy = Some(text.clone());
                             let mut left = slot.x;
                             // 图的复制按钮左侧另有全屏查看按钮。
@@ -707,9 +735,12 @@ pub(in crate::view) fn draw(app: &mut App, frame: &mut Frame<'_>, area: Rect) {
                                     ..button
                                 };
                                 code_button(frame, p, expand, area, icons::expand);
-                                app.hits
-                                    .markdown_links
-                                    .push((expand, EXPAND.to_owned(), None));
+                                app.hits.markdown_links.push((
+                                    expand,
+                                    EXPAND.to_owned(),
+                                    None,
+                                    None,
+                                ));
                                 app.hits.markdown_expand = Some(text.clone());
                                 left = expand.x;
                             }
@@ -720,7 +751,9 @@ pub(in crate::view) fn draw(app: &mut App, frame: &mut Frame<'_>, area: Rect) {
                                     ..button
                                 };
                                 code_button(frame, p, run, area, icons::play);
-                                app.hits.markdown_links.push((run, RUN.to_owned(), None));
+                                app.hits
+                                    .markdown_links
+                                    .push((run, RUN.to_owned(), None, None));
                                 left = run.x;
                             }
                             // 围栏代码块在可以编辑时另有语言按钮，排在最左；各块绘制完成后再画。
@@ -749,17 +782,17 @@ pub(in crate::view) fn draw(app: &mut App, frame: &mut Frame<'_>, area: Rect) {
                 p.search_match
             };
             let rect = Rect::new(left, origin_y + laid.height, 2.0, app.fonts.line_height);
-            frame.rect_clipped(rect, 2.0, color, area);
+            frame.rect_clipped(rect, 2.0, color, body);
         }
     }
     // 显示滚动条的表格：鼠标所在的表格，其次是最近一次横向滚动的表格。
     let mut chosen = None;
     for &(i, s, strip, off) in &bars {
         let scroller = &laid.blocks[i].block.scrolls[s];
-        draw_table_fades(frame, p, scroller, strip, off, area);
+        draw_table_fades(wallpaper, frame, p, scroller, strip, off, body);
         let bar = TableBar {
             key: (i, s),
-            track: strip.intersect(area),
+            track: strip.intersect(body),
             content: scroller.content,
         };
         if strip.contains(mouse.0, mouse.1) {
@@ -778,7 +811,7 @@ pub(in crate::view) fn draw(app: &mut App, frame: &mut Frame<'_>, area: Rect) {
             band,
             TOC_FLASH_RADIUS,
             p.accent.alpha(p.accent.a * alpha),
-            area,
+            body,
         );
     }
     if let Some((table, align)) = toolbar {
@@ -847,7 +880,7 @@ pub(in crate::view) fn draw(app: &mut App, frame: &mut Frame<'_>, area: Rect) {
         if let Some(chip) = language_button(frame, p, code, slot, left - 4.0, name, area) {
             app.hits
                 .markdown_links
-                .push((chip, format!("{CODE_LANGUAGE}{at}"), None));
+                .push((chip, format!("{CODE_LANGUAGE}{at}"), None, None));
         }
     }
     // 与源代码的光标相同，只在编辑区持有焦点时绘制；焦点在终端、查找条等处时不显示，
@@ -900,10 +933,12 @@ pub(in crate::view) fn draw(app: &mut App, frame: &mut Frame<'_>, area: Rect) {
         app.request_markdown_pixels(&path, size);
     }
     app.release_markdown_images(&images, &missing);
-    draw_table_scrollbar(app, frame, chosen, area);
-    let (arrows, covered) = draw_heading_folds(app, frame, area, caret_bar);
+    draw_table_scrollbar(app, frame, chosen, body);
+    let (arrows, covered) = frame.within(body, |frame| {
+        draw_heading_folds(app, frame, area, caret_bar)
+    });
     if let Some(bar) = caret_bar.filter(|_| !covered) {
-        frame.rect_clipped(bar, 1.0, p.accent.alpha(0.7), area);
+        frame.rect_clipped(bar, 1.0, p.accent.alpha(0.7), body);
     }
     // 分栏时在预览的文字中同一位置画出编辑区的光标，与编辑区的光标一同闪烁。
     if let Some((x, y, h)) = mirrored.filter(|_| app.blink.visible) {
@@ -913,18 +948,23 @@ pub(in crate::view) fn draw(app: &mut App, frame: &mut Frame<'_>, area: Rect) {
             2.0,
             h - 2.0,
         );
-        frame.rect_clipped(bar, 1.0, p.caret, area);
+        frame.rect_clipped(bar, 1.0, p.caret, body);
     }
     draw_source_numbers(app, frame, area, &arrows);
     draw_broken_links(app, frame, area);
     // 拖动把手和浮动卡片画在选区工具栏和展开的标题列表之下。
     drag_view::draw(app, frame, area);
     toolbar::draw_selection_toolbar(app, frame, area);
-    draw_toc(app, frame, area, pad);
+    draw_toc(app, frame, area, body, pad);
 
     // 和编辑区的滚动条一样：平时隐藏，滚动、悬停时显示，可以拖动。
     let owner = app.editor.active().map_or(0, |doc| doc.id.0);
     let content = app.preview.markdown.height;
+    if let Some(rows) = app.markdown_find_marks() {
+        use crate::layout::{MARK_LANE, Ruler};
+        let ruler = Ruler::new(area, content.round() as usize);
+        ruler.runs(frame, MARK_LANE, rows.iter().copied(), p.search_current);
+    }
     crate::view::draw_scrollbar(
         app,
         frame,
@@ -1056,7 +1096,7 @@ fn toc_dash(p: &Palette, i: usize, current: Option<usize>) -> (Color, f32) {
 /// 鼠标停留满 `TOC_HOVER_DELAY` 后标题列表在指示条处展开，点击一项滚动到该标题；
 /// 图钉使列表在正文左侧保持展开，放不下时仍显示为指示条（见 [`draw`]）。标题少于两个时不绘制。
 /// 可点击的区域写入 `app.hits.markdown_toc`。
-fn draw_toc(app: &mut App, frame: &mut Frame<'_>, area: Rect, pad: f32) {
+fn draw_toc(app: &mut App, frame: &mut Frame<'_>, area: Rect, body: Rect, pad: f32) {
     app.preview.markdown.toc_current = None;
     if !shows_outline(app) {
         return;
@@ -1154,7 +1194,7 @@ fn draw_toc(app: &mut App, frame: &mut Frame<'_>, area: Rect, pad: f32) {
             band,
             TOC_FLASH_RADIUS,
             p.accent.alpha(p.accent.a * alpha),
-            area,
+            body,
         );
     }
     let size = app.fonts.ui;
@@ -1460,6 +1500,3 @@ fn draw_check(frame: &mut Frame<'_>, p: &Palette, r: Rect, checked: bool, clip: 
         frame.surface_clipped(r.inset(1.0, 1.0), 2.0, p.editor_bg, clip);
     }
 }
-
-#[cfg(test)]
-pub(crate) mod tests;

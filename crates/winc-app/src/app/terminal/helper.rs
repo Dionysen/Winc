@@ -225,6 +225,7 @@ impl App {
         t.pointed = None;
         t.requests.clear();
         t.resize_due = None;
+        t.held_input = None;
         if self.focus == Focus::TerminalFind {
             self.set_focus(Focus::Terminal);
         }
@@ -726,6 +727,9 @@ impl App {
             self.move_terminal_tab_to_editor(id, drop);
         }
         self.retire_run_tabs(replaced);
+        if waiting {
+            self.note_active_terminal_tab();
+        }
         self.drop_other_tab_state();
         self.fetch_terminal_history();
     }
@@ -912,6 +916,11 @@ impl App {
                 Event::Link(link, uri) => {
                     if let Some(tab) = t.by_id(id) {
                         tab.set_link(link, uri);
+                    }
+                }
+                Event::Graphics(gfx) => {
+                    if let Some(tab) = t.by_id(id) {
+                        tab.images.apply(gfx);
                     }
                 }
                 Event::Cwd(path) => {

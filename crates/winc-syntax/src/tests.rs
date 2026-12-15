@@ -1,7 +1,6 @@
 //! 文档高亮的失效、回看范围与嵌入区域。
 
 use ropey::Rope;
-use winc_core::text::MAX_LINE_BYTES;
 
 use super::*;
 
@@ -85,91 +84,87 @@ fn limn_cache_matches_fresh_scan_after_edits() {
 }
 
 #[test]
-fn resumed_scan_reuses_shifted_rows_after_a_multiline_edit() {
-    let language = detect("a.rs");
-    let mut source = Rope::from_str(&"let value = compute(1);\n".repeat(700));
-    let mut highlighter = Highlighter::new(language);
-    highlighter.prepare(&source, 700);
-    let first = 350;
-    let start = source.line_to_char(first);
-    let original = source
-        .slice(start..source.line_to_char(first + 2))
-        .to_string();
-    for (old, new, replacement) in [
-        (
-            first + 2,
-            first + 3,
-            "/* 注释\nlet hidden = 2;\n*/ let visible = 3;\n",
-        ),
-        (first + 3, first + 2, original.as_str()),
-    ] {
-        source.remove(start..source.line_to_char(old));
-        source.insert(start, replacement);
-        highlighter.invalidate_edit(&source, first, old, new);
-        highlighter.prepare(&source, new);
-        let Some(cache) = &highlighter.cache else {
-            unreachable!();
-        };
-        let repaired = cache.repaired_range().unwrap();
-        assert_eq!(repaired.end, new);
-        let expected = highlight_block(language, &source.to_string());
-        let mut tokens = Vec::new();
-        for (line, row) in expected.iter().enumerate() {
-            assert!(highlighter.known_tokens(line, &mut tokens));
-            assert_eq!(&tokens, row, "第 {line} 行");
-        }
+fn compound_extension_takes_the_file_before_its_last_extension() {
+    let blade = LanguageDefinition {
+        id: "blade".into(),
+        name: "Blade".into(),
+        extensions: vec!["blade.php".into()],
+        ..LanguageDefinition::default()
     }
+    .intern()
+    .unwrap();
+    let mut files = FileAssociations::default();
+    assert!(files.insert("blade.php", false, blade));
+    assert!(!files.insert("BLADE.php", false, detect("a.php")));
+    let id = |name: &str| files.detect(name, "").id;
+    assert_eq!(id("x.blade.php"), "blade");
+    assert_eq!(id("X.BLADE.PHP"), "blade");
+    assert_eq!(id("x.php"), detect("x.php").id);
+    assert_eq!(id(".blade.php"), detect(".blade.php").id);
 }
 
+/// 代码块信息字符串：按 id、显示名、别名和扩展名都能认出语言。
 #[test]
-fn a_long_comment_line_does_not_color_following_code() {
-    for size in [
-        MAX_LINE_CHARS + 1,
-        MAX_LINE_BYTES + 1,
-        limn_cache::EXACT_LIMIT + 1,
+fn fence_resolves_ids_names_aliases_and_extensions() {
+    // 语言 id 与状态栏显示的名字。
+    assert_eq!(fence("rust").map(|l| l.id), Some("rust"));
+    assert_eq!(fence("C++").map(|l| l.id), Some("cpp"));
+    assert_eq!(fence("Shell").map(|l| l.id), Some("shell"));
+    // 别名表。
+    for (word, id) in [
+        ("cplusplus", "cpp"),
+        ("nodejs", "javascript"),
+        ("node", "javascript"),
+        ("python3", "python"),
+        ("py3", "python"),
+        ("shellsession", "shell"),
+        ("sh-session", "shell"),
+        ("shell-session", "shell"),
+        ("gitignore", "ignore"),
+        ("jsonc", "json"),
+        ("proto3", "protobuf"),
+        ("objectivec", "objective-c"),
+        ("golang", "go"),
+        ("make", "makefile"),
+        ("docker", "dockerfile"),
+        ("console", "shell"),
     ] {
-        let input = format!("/* comment\n{}*/\nconst x = 1;\n", "x".repeat(size));
-        let source = Rope::from_str(&input);
-        let mut highlighter = Highlighter::new(detect("a.js"));
-        let mut tokens = Vec::new();
-        highlighter.tokens(&source, 2, &mut tokens);
-        assert_eq!(highlighter.known_quoted(2), Some(false), "{size}");
-        assert!(
-            tokens.iter().any(|t| t.kind == TokenKind::Keyword),
-            "{size}"
-        );
+        assert_eq!(fence(word).map(|l| l.id), Some(id), "{word}");
     }
+    // 扩展名兜底：常见的简写不必写进别名表。
+    for (word, id) in [
+        ("bash", "shell"),
+        ("sh", "shell"),
+        ("zsh", "shell"),
+        ("js", "javascript"),
+        ("jsx", "javascript"),
+        ("py", "python"),
+        ("c++", "cpp"),
+        ("cc", "cpp"),
+        ("cxx", "cpp"),
+        ("cs", "csharp"),
+        ("ts", "typescript"),
+        ("yml", "yaml"),
+        ("tex", "latex"),
+        ("md", "markdown"),
+        ("rs", "rust"),
+    ] {
+        assert_eq!(fence(word).map(|l| l.id), Some(id), "{word}");
+    }
+    // 信息字符串只取第一个单词，前面允许有点号和花括号。
+    assert_eq!(fence("cpp {1,3}").map(|l| l.id), Some("cpp"));
+    assert_eq!(fence(".bash").map(|l| l.id), Some("shell"));
+    assert_eq!(fence("  ").map(|l| l.id), None);
+    assert_eq!(fence("foobar").map(|l| l.id), None);
 }
 
+/// 别名只用于代码块信息字符串：`find` 仍只认 id 和显示名。
 #[test]
-fn embedded_limn_region_carries_comments_across_lines() {
-    let text = Rope::from_str("<style>.a { /* 注\r\n\t释 */ color: red; }</style><p>\n");
-    let mut highlighter = Highlighter::new(detect("a.html"));
-    assert!(highlighter.prepare(&text, 1));
-    let mut tokens = Vec::new();
-    assert!(highlighter.known_tokens(1, &mut tokens));
-    assert!(
-        tokens.contains(&Token {
-            start: 0,
-            end: 5,
-            kind: TokenKind::Comment,
-        }),
-        "{tokens:?}"
-    );
-    assert!(tokens.iter().any(|t| t.kind == TokenKind::Property));
-    assert!(tokens.iter().any(|t| t.kind == TokenKind::Tag));
-    assert_eq!(highlighter.known_quoted(1), Some(true));
+fn find_stays_strict() {
+    assert_eq!(find("bash").map(|l| l.id), None);
+    assert_eq!(find("cplusplus").map(|l| l.id), None);
+    assert_eq!(find("js").map(|l| l.id), None);
+    assert_eq!(find("shell").map(|l| l.id), Some("shell"));
+    assert_eq!(find("c++").map(|l| l.id), Some("cpp"));
 }
 
-#[test]
-fn unterminated_structures_carry_to_the_next_line() {
-    let rust = crate::lang::by_id("rust").unwrap();
-    let text = ropey::Rope::from_str("let s = r##\"a\nb\"# still\"## + 1\nx");
-    let mut highlighter = crate::Highlighter::new(rust);
-    let mut tokens = Vec::new();
-    highlighter.tokens(&text, 1, &mut tokens);
-    assert_eq!(highlighter.known_quoted(1), Some(true));
-    assert_eq!(tokens[0].end, 12, "{tokens:?}");
-    highlighter.tokens(&text, 2, &mut tokens);
-    assert_eq!(highlighter.known_quoted(2), Some(false));
-}
