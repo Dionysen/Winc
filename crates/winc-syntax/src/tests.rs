@@ -167,4 +167,3 @@ fn find_stays_strict() {
     assert_eq!(find("shell").map(|l| l.id), Some("shell"));
     assert_eq!(find("c++").map(|l| l.id), Some("cpp"));
 }
-
