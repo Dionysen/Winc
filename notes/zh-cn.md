@@ -1,3 +1,106 @@
+## 0.3.601-mine.1 · 2026-12-15
+
+- release: 0.3.601-mine.1
+- chore: bump up to v0.3.601
+- feat: Traditional Chinese labels for shell menus and installer
+- fix: map zh-TW and Cantonese tags to Traditional Chinese
+- fix: use Taiwan terms in the zh-Hant bundle
+- fix: sync zh-Hant messages with the current bundles
+- feat: add Traditional Chinese (zh-Hant) interface language
+- fix: only inherit bundled ConPTY cursor when terminal has pre-populated output
+- fix: pause GIF playback when Linux windows are minimized
+- feat: add global default remote server directory and env settings
+- feat: start new terminals in active file workspace folder
+- feat: sync selected run config when switching terminal tabs
+- feat: add switch header/source shortcut with clangd and local fallback
+- docs: correct stale module comment in brackets.rs
+- fix: free scaled terminal image bitmaps under memory pressure
+- fix: allow global find-in-files shortcuts while terminal is focused
+- fix: inherit the cursor when starting bundled ConPTY
+- fix: accept monotonic publishDiagnostics versions from synced LSP servers
+- fix: remember standalone settings window position and center on parent monitor
+- refactor: fix project flag when environment server not found; guard WSL paths; add select_command tests
+- feat: fall back gracefully when lsp.select name is unknown; add environment selection
+- fix: filter saved theme warnings and extract settings window min size helper
+- fix: scale standalone settings window dimensions by UI zoom
+- fix: reload custom themes immediately on save and accept alpha hex colors
+- fix: use graphite background for default macOS Liquid Glass app icon
+- fix: align standalone settings header controls and skip leading CRLF in LSP transport
+- test: cover the startup view after reopening a closed window
+- fix: show the startup view when reopening a closed window
+- test: cover highlighting of a plugin language that extends a built-in one
+- feat: let plugin languages extend a built-in language
+- feat: detect compound extensions for plugin languages
+- feat: accept compound extensions in plugin manifests
+- fix: fall back to fsync on ENOTTY and EINVAL in macOS sync_file
+- feat: select a language server per project
+- test: cover stray language server output between frames
+- fix: skip stray lines before a language server frame
+- test: cover settings window hand-offs to the editor window
+- fix: open settings window tabs in the editor window
+- refactor: route settings window hand-offs through one request
+- fix: find project formatters for the SSH host platform
+- fix: keep plugin installation dialogs visible in standalone settings
+- fix: show 'installed' badge for Auto::Always tools when present in PATH
+- fix: guard grow() against full-file rewrites with identical tail
+- test: cover split Markdown clipping and wheel scrolling
+- fix: let the split preview scroll up from the bottom
+- fix: clip the split Markdown preview to its area
+- feat: add a Discord link to the About page
+- test: keep settings header controls clear of the window buttons
+- fix: keep settings header controls clear of the window buttons
+- docs: point the Discord links at the new invite
+- refactor: consolidate batch trash and simplify diff diagnostic hits
+- fix: collapse root folders on collapse_all in multi-root workspaces
+- fix: prevent negative pane width panic in diff layout
+- fix: anchor diff diagnostic hover card on hit rect and align scope dock
+- fix: batch local trash operations on Windows for mass rollback
+- feat: show working-tree diagnostics and hover in unstaged Git diff
+- ci: support HTTP and HTTPS proxies for external Apple signing
+- feat: move Git log branch scope filters to side dock
+- feat: pin current local branch with full name and sort others by name
+- ci: allow selecting unsigned mode in Windows release workflow
+- feat: evaluate expressions in the hex go-to-offset prompt
+- fix: keep hex scroll position when switching split panes
+- fix: preserve maximized state when cascading a new window
+- chore: bump up to v0.3.539
+- chore: point plugin manifest schema URL to winc.si
+- feat: support iTerm2 OSC 1337 inline images in integrated terminal
+- fix: scroll table matches below find bar and refine table search cache
+- fix: reduce accidental inline Git blame hover popups
+- feat: draw indent guides and rulers in diff views
+- feat: add Compare with Previous Version to Git context menus
+- fix: remove unused MainWindow re-export in windows module
+- feat: search table cells from the find bar
+- fix: keep Windows main window responsive after closing file dialogs
+- feat: support Kitty graphics protocol in integrated terminal
+- chore: bump up to v0.3.528
+- feat: underline files and folders with LSP errors in the file tree
+- feat: strikethrough tabs whose files were deleted on disk
+- fix: use Files icon and concise label for open-files search toggle
+- feat: select current code block first on Select All in Markdown preview
+- feat: align Tab at line start to contextual block indent
+- feat: switch app icons, refresh default icon and add macOS Liquid Glass icon
+- fix: avoid empty icon gap on iconless rows in popup menus
+- perf: release preview bitmap caches after window stays unseen
+- perf: cap bracket colorization at 512 KiB and lower per-frame budget
+- fix: stream local GIFs, recycle frame buffers and avoid playback flicker
+- fix: suppress sidebar row overflow for partially clipped rows
+- fix: release paused GIF buffers, scope toolbar to active pane and key find marks on layout
+- fix: lay out wide characters at their natural advance
+- fix: harden Wayland sync paint guards and add regression tests
+- feat: play animated GIFs on demand in image tabs
+- fix: mark find matches on the Markdown preview scrollbar
+- feat: add on-demand Go to Supertypes LSP navigation
+- fix: draw Wayland windows only after the frame callback
+- test: avoid mutating global locale in search editor test
+- perf: give background terminal tabs a small output slice per turn
+- feat: open global search results in an editor tab
+- fix: shut down idle language servers after closing all associated documents
+- fix: avoid replacing directories on Windows and normalize LSP test paths
+- fix: isolate LSP project state, refresh installs, and harden config saves
+- feat: support keymap profile selection, custom file import, and skipped list
+
 ## 0.2.992-mine.1 · 2026-12-12
 
 - fix(release): keep the prerelease tilde literal in deb and rpm versions
@@ -298,106 +401,3 @@
 - fix: keep rest for HTTP files and check extension claims
 - fix: keep used terminals and complete the new settings
 - fix: complete preview jumps, terminal find and chord menu keys
-- feat: edit the open host's commands on the formatting and server pages
-- feat: offer run configurations in remote folders
-- feat: launch run configurations on the remote host
-- feat: edit the open host's settings on the remote settings page
-- feat: read run configurations and project files on remote hosts
-- refactor: move setting names and descriptions into their own module
-- feat: commit with this machine's git identity on hosts without one
-- fix: use project format settings and the host home for remote files
-- feat: let a host's commands override the global ones
-- feat: use the host's shell and server directory settings
-- feat: apply per-host environment variables to remote processes
-- feat: add per-host remote settings and the git identity switch
-- fix: Add Ctrl/Shift+INS for copy/paste
-- feat: highlight twelve more languages with limn grammars
-- refactor: split generated language metadata into parts
-- feat: use limn grammars for ignore, gitattributes and CODEOWNERS files
-- build: update limn-hl to 0.8.0
-- build: recommend poppler-utils in the Linux packages
-- feat: preview PDF files on Linux with poppler-utils
-- fix: open the terminal find bar from the Find menu in a terminal
-- refactor: move changed_lines out of document.rs
-- feat: remember the terminal tab list width per folder
-- feat: drag the edge of the vertical terminal tab list
-- feat: add a setting to stop recording opened files as recent
-- feat: add a setting to close edited tabs without asking
-- feat: add a setting to stop recording opened folders as recent
-- feat: show color swatches before color literals
-- feat: find in a diff without opening its file
-- style: use a full stop in a terminal start directory comment
-- feat: allow removing the default language server and formatter
-- feat: open the file of a diff only when editing it
-- feat: add a setting to open outside files in a new window
-- feat: add a Toggle Block Comment command
-- feat: prefill the commit message from commit.template
-- fix: open files launched together from Explorer in one window
-- feat: comment empty lines with Toggle Line Comment
-- feat: add a setting for the terminal start directory
-- fix: start new terminals in the project folder
-- feat: move across a single punctuation mark with the adjacent word
-- feat: declare more text types for Finder and duti on macOS
-- feat: find Show All Commands by the name Command Palette
-- fix: let chord prefixes reach the keymap before the macOS menu
-- fix: put clicks below a unified diff on the new side
-- test: trim the restore undo checks
-- fix: highlight type aliases and other extended type tokens
-- docs: describe undo without a platform shortcut in restore comments
-- refactor: track a missing saved version as None
-- refactor: share the text reset between loading and restoring drafts
-- fix: keep the conflict flag of restored deleted files
-- fix: close the find bar with Escape in diffs
-- fix: check language servers on the workspace host in settings
-- fix: wait for the second key when a chord shares its first key
-- fix: align file tabs opened from a diff with the diff view
-- fix: accept Unix server paths for remote and WSL workspaces
-- fix: keep CJK punctuation off line starts and brackets off line ends
-- fix: scroll the Markdown preview to search results on first open
-- fix: keep terminal bindings when another scope takes the key
-- fix: match the diff fold toggle to the shown folds
-- fix: keep the diff in place when the find bar opens
-- fix: send a null processId to servers on another host
-- fix: prevent undo from clearing restored untitled backups
-- feat: let language servers, formatters and fixers depend on plugin settings
-- test: expect the Windows form of a direct run without arguments
-- test: pick the window for a printed folder and keep it in the working directory
-- test: parse the openFolder output and reject it in the terminal
-- feat: open the folder a plugin command prints
-- test: expect Windows command lines and paths in plugin tests
-- test: build the plugin tests on Windows
-- test: keep the second pull click within the repeat window
-- fix: show full names when comparing branches
-- feat: compare branches from the file tree
-- feat: stage all changes when committing with nothing staged
-- feat: add a language dropdown to code blocks in the editable preview
-- fix: leave the problem count out of a failure notice when it is zero
-- fix: list only the program under the programs a plugin can start
-- test: check that a command written per system is one row on the plugin page
-- test: follow the new plugin notices, provides rows and language names
-- test: check that a menu opened while the settings page scrolls is drawn
-- fix: draw in-window menus while the settings page is still scrolling
-- fix: show what really runs in the inputs dialog preview
-- fix: dismiss failure notices once the output log is open
-- fix: show the output tail and a translated status in failure notices
-- refactor: move notice drawing into its own module
-- fix: explain required programs that come from a setting
-- fix: put the remembered values actions in the group heading
-- fix: drop the plugin name from shortcut rows on its own page
-- fix: list programs first and one per line in the consent dialog
-- fix: list editor defaults and format on save under provides
-- fix: count only working menu items and name systems for programs
-- fix: rename the choice lookups category to discovered options
-- fix: say why a terminal command runs in the background
-- fix: merge per-system variants and name languages in buttons and commands
-- test: cover discover auto in runs, requires and the menu
-- fix: ask to stage files in the staging layout
-- feat: show the auto value next to Auto
-- feat: substitute the discover auto value for an empty choice
-- feat: let requires fallback differ by system
-- fix: use the colon of the interface language after plugin.json
-- test: cover pytest default traceback lines in winc:python
-- test: cover the location of missing plugin files
-- test: cover references to invalid settings and commands
-- test: find the host row again before removing it
-- fix: name the plugin toolbar the same way in Chinese everywhere
