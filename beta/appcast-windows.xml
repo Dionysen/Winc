@@ -3,20 +3,20 @@
   <channel>
     <title>winc</title>
     <item>
-      <title>0.3.601-mine.1</title>
-      <sparkle:version>0.3.601-mine.1</sparkle:version>
-      <sparkle:shortVersionString>0.3.601-mine.1</sparkle:shortVersionString>
-      <enclosure url="https://dionysen.github.io/Winc/beta/Winc-0.3.601-mine.1-windows-x64-setup.exe" length="10116801" type="application/octet-stream" sparkle:os="windows" arch="x86_64" installer="nsis" sparkle:edSignature="sMbs8opezR8pgnJ1JKS8x0TIdqBzd4+OmDA2yQPyQK2as6GPKTsKVPwiYqFseEcaLJQPyevqhbjB7vGO51+3Cw=="/>
+      <title>0.3.1030-mine.1</title>
+      <sparkle:version>0.3.1030-mine.1</sparkle:version>
+      <sparkle:shortVersionString>0.3.1030-mine.1</sparkle:shortVersionString>
+      <enclosure url="https://dionysen.github.io/Winc/beta/Winc-0.3.1030-mine.1-windows-x64-setup.exe" length="10846350" type="application/octet-stream" sparkle:os="windows" arch="x86_64" installer="nsis" sparkle:edSignature="o+RhWEizYItAiQDJsXkL+heuBqO+TunWtv2m6L7WokmZ72ILvUeXLMBxjC/O+g7KWPmm8/5VlJr5DRHF2iQVDA=="/>
     </item>
     <item>
-      <title>0.3.601-mine.1</title>
-      <sparkle:version>0.3.601-mine.1</sparkle:version>
-      <sparkle:shortVersionString>0.3.601-mine.1</sparkle:shortVersionString>
-      <enclosure url="https://dionysen.github.io/Winc/beta/Winc-0.3.601-mine.1-windows-x64.msi" length="14326317" type="application/octet-stream" sparkle:os="windows" arch="x86_64" installer="msi" sparkle:edSignature="ecdYXNAaOsxiUCyhyMs8Ezx8+Uv9F94xyjc33959RvPfjsyuTFq2n4F9Cda4zHvXTBeB9hVNfKyAQdzZuEHuCQ=="/>
+      <title>0.3.1030-mine.1</title>
+      <sparkle:version>0.3.1030-mine.1</sparkle:version>
+      <sparkle:shortVersionString>0.3.1030-mine.1</sparkle:shortVersionString>
+      <enclosure url="https://dionysen.github.io/Winc/beta/Winc-0.3.1030-mine.1-windows-x64.msi" length="15241538" type="application/octet-stream" sparkle:os="windows" arch="x86_64" installer="msi" sparkle:edSignature="ZZXVWEJ0T+HX36NGdVq/fQ6KM2vhQaJ3rS0mX79g5/br/upD3FL2noZDgoM4sX2iRmH/Csyk4DLvtZYSXfMGBA=="/>
     </item>
   </channel>
 </rss>
 <!-- sparkle-signatures:
-edSignature: HDWQ5TIVHcp5JQkHT0Wyu8MIQYe0e5kIqVW/5Egl0wJLSZElpaK9yiHQCZYeermrE8xhaS5yc3wuf56Ls04gDg==
-length: 1196
+edSignature: Nwl2s5ax2ZXe8PgwsN9haciCgB5imG7nGJGOKpjboxDKUMuH9HNpzZUfwZ/h14SgMh5E6dJaPEsqIZDvRFnpDA==
+length: 1204
 -->

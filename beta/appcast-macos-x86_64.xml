@@ -3,15 +3,15 @@
   <channel>
     <title>winc</title>
     <item>
-      <title>0.3.601-mine.1</title>
-      <sparkle:version>0.3.601-mine.1</sparkle:version>
-      <sparkle:shortVersionString>0.3.601-mine.1</sparkle:shortVersionString>
+      <title>0.3.1030-mine.1</title>
+      <sparkle:version>0.3.1030-mine.1</sparkle:version>
+      <sparkle:shortVersionString>0.3.1030-mine.1</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>11.0</sparkle:minimumSystemVersion>
-      <enclosure url="https://dionysen.github.io/Winc/beta/Winc-0.3.601-mine.1-macos-x64.dmg" length="16025061" type="application/octet-stream" sparkle:os="macos" arch="x86_64" sparkle:edSignature="8RsRIl8DuvH8BkYtRLeH3xQDCvqpxMmL42rF3LClqcv/E9bmFemPfsahlEun+f99hanHoyb+oHXF/J+Im3l5Aw=="/>
+      <enclosure url="https://dionysen.github.io/Winc/beta/Winc-0.3.1030-mine.1-macos-x64.dmg" length="16780668" type="application/octet-stream" sparkle:os="macos" arch="x86_64" sparkle:edSignature="B0BVvMtYcMZ83dAQX1R+RND3orHKVFw4DZxmdEAze6Uy1urmbxmNWn98cofVsdPFjeMjBIRDhU//aSzIZrxuAw=="/>
     </item>
   </channel>
 </rss>
 <!-- sparkle-signatures:
-edSignature: cVACywT7MXoCfK+YyEfF6KsiVdtWjTW10IXNQ/aM3dhi/XB/thmpMLcP7nGlC4djN/fBtCJGtAwRnNQ6+dPnDw==
-length: 738
+edSignature: QwWv02ya7J4X83ORP/fg7B+mZq242kdWhRGGuvNzWTBNBgu6Yx8TLkVRFfSaZR1E4btsn9mjvJ2HyKD6EPygBQ==
+length: 742
 -->

@@ -1,3 +1,106 @@
+## 0.3.1030-mine.1 · 2026-12-22
+
+- perf: read the hovered menu font in the background
+- docs: drop a link from public docs to a private function
+- fix: keep the default terminal split and offer directions in menus
+- fix: keep formulas in short table rows and match cells while editing
+- fix: share terminal drops between the file tree and the commit view
+- feat: register QML files with the installers and the macOS bundle
+- perf: format HTTP responses on the request thread
+- refactor: trim the WSL removal to what the fix needs
+- fix: compare the shortcut AppUserModelID as text
+- docs: add backticks around AppUserModelID in windows module doc
+- feat: redesign file association icons and add 12 language icons
+- refactor: remove app icon switcher from settings
+- feat: add QML syntax highlighting and language server support
+- feat: bound font menu preview to the hovered row
+- feat: preview fonts in their own typeface in font menus
+- ci: group release download tables and dispatch winc.si sync
+- ci: add release platform dry-run targets and nightly workflow
+- ci: run CodeQL on release pushes and twice-weekly schedule
+- ci: scope pull request checks to affected crates
+- fix: save the AppUserModelID on Windows shortcuts
+- chore: update issue forms and triage labels
+- chore: bump up to v0.3.1030
+- fix: preserve MSI package path in verify.ps1 by backing up and restoring
+- fix: follow symlinked directories in project search and file indexing
+- perf: bound candidate collection for Git line counts
+- perf: share cached rows in the multi-repository commit view
+- perf: skip hidden line statistics in the Git commit view
+- chore: bump up to v0.3.1029
+- fix: allow MSI maintenance exit 0 in updater and stage package in verify.ps1
+- feat: pretty-print JSON bodies in HTTP responses
+- fix: keep table cell boundaries and currency dollars out of inline math
+- chore: bump up to v0.3.1028
+- fix: size Find in Files scope segments from measured label widths
+- perf: reuse auto-save revision and target buffers across edits
+- fix: delete WSL entries inside the distribution and handle Windows dir links
+- fix: ignore empty and stale tab close requests
+- fix: forward X11 XIM key events asynchronously and replay unconsumed keys
+- fix: wait for unlocked executables and report failed Windows updates on restart
+- feat: add Angular template language with compound extension matching
+- perf: avoid allocating unchanged auto-save revision lists
+- fix: skip tab limit redraws when no tab can close
+- perf: retry busy backups without dispatching empty jobs
+- fix: prevent wide Markdown tables from overlapping a pinned outline
+- fix: treat fractional LineDelta events as continuous touchpad scrolling
+- fix: align Windows 11 custom-titlebar client area with DWM frame extension
+- fix: decode X11 XIM compound text safely without panicking
+- chore: bump cpui-render to 0.4.3
+- fix: avoid recording debugger-opened files in recent files
+- fix: configure project Python interpreter for built-in Python language servers
+- feat: drag changed files from the Git commit view into terminal panes
+- feat: split terminal panes to the right or below
+- perf: stop scheduling HTTP animations for inactive tabs
+- perf: defer the notice fade clock until a notice expires
+- fix: avoid overlapping run controls with aux tabs in vertical terminal
+- fix: ignore clicks on sticky rows that the current document no longer has
+- refactor: reuse old_path and staged reader in renamed file diff
+- fix: compare renamed files with their content before the rename
+- fix: prefill searches with the selection in commit diffs
+- fix: request the Wayland frame callback only for frames that are committed
+- fix: nest flat document symbols from language servers by range
+- perf: copy only the problems that the panel and menu list
+- feat: add a language services setting for the Problems panel, off by default
+- fix: skip frames drawn at the minimized size on Windows
+- fix: stay on the debug tab when the program starts in a terminal
+- fix: pad both sides of the debug state pill evenly
+- test: remove the status bar icon spacing test
+- fix: keep the debug buttons in place when the configuration changes
+- build: upgrade limn-hl to 0.10.1
+- feat: offer to generate debug configurations
+- feat: let plugins add buttons to the sidebar
+- fix: reject stored archive entries with mismatched sizes
+- fix: keep terminal image sizes within the panel
+- fix: delete only verified temporary image files
+- feat: show built-in buttons in the plugin bars
+- fix: match worktree searches by name and branch only
+- feat: search worktrees from the status bar
+- refactor: leave running Python files to plugins
+- test: remove debugger tests that depend on timing
+- feat: remove the built-in Traditional Chinese interface
+- fix: refresh menus and cached text when a plugin language changes
+- feat: open the debug panel from the tab bar
+- feat: list language server problems in a panel
+- fix: show infinity symbol for unlimited tab limit
+- feat: set debug adapter commands in the settings
+- fix: check the interface languages of a plugin
+- fix: report plugin debuggers without the process permission
+- fix: add interface languages to the plugin schema
+- chore: bump version to 0.3.978
+- fix: allow wide terminal PUA icons to borrow trailing space
+- test: cover command hover retention and queued repository summaries
+- fix: harden debugger lifecycle, protocol handling, and panel UI
+- perf: read only the repositories whose files changed
+- test: write each fake language server record at once
+- fix: read the status of every repository in the workspace
+- fix: shorten the debugger module description
+- fix: terminate Windows process cleanly after PDF preview exit
+- fix: keep a command hover card when the pointer leaves
+- feat: widen scrollbar thumb smoothly on hover and drag
+- fix: decode non-UTF-8 Windows tool error output
+- feat: list provided interface languages in plugin details
+
 ## 0.3.601-mine.1 · 2026-12-15
 
 - release: 0.3.601-mine.1
@@ -298,106 +401,3 @@
 - feat(markdown): add a vertical front matter switch
 - feat(markdown): parse the preview with the configured front matter layout
 - feat(preview): lay front matter out vertically when asked
-- feat(markdown): make table column lines color configurable
-- feat(markdown): add a switch for code block borders
-- feat(markdown): add a table width switch and code block borders
-- feat(markdown): make table grid lines and heading rules configurable
-- test: cover markdown style config and typeset radii
-- 设置 UI「外观」组与预览重排
-- 经 Cx 接通 typeset 行距、块距与圆角
-- 在 winc-config 增加 markdown 样式字段与读写
-- feat: select several commits in the git log with Ctrl or Command
-- fix: step through changed files by the row shown in the staging area
-- fix: mark whitespace-only changes in the inline diff
-- fix: list Heading 6 in the Markdown slash menu and lay the block menu out on a square grid
-- fix: sync saved files with fsync on volumes without full sync
-- feat: highlight the D language
-- fix: show the code language button on hover beside the copy button
-- fix: separate a new fence language from the attributes and merge the attribute tests
-- fix: restore the maximized window however fullscreen ends
-- fix: handle fullscreen transitions on Windows
-- fix: align the file tree option labels with the existing settings terms
-- feat: make file tree sticky scroll and indent guides optional
-- test: keep the active tab in view when the tab bar narrows
-- fix: use the editor font for completion candidates and commit ids
-- fix: route focus changes through set_focus and settle name inputs
-- test: build the raw layout helper with the heading number
-- feat: refine the code block language dropdown
-- fix: keep the active tab in view when the tab bar narrows
-- fix: align straight icon lines to whole physical pixels
-- refactor: regroup the settings pages and unify their wording
-- chore: upgrade CPUI to 0.2.0 and drop the workarounds it makes unnecessary
-- feat: paste clipboard files and images into terminals as paths on every platform
-- fix: widen the alert card for its buttons and stack them when still too wide
-- test: cover workspace bookmarks, alert button layout and card placement
-- refactor: drop the line clamp that go_to already does when jumping to a bookmark
-- refactor: share the loopback host list between the backend and the terminal link handler
-- Revert "refactor: share the recent entry ranking"
-- Revert "feat: search recent folders by typing in the project menu"
-- feat: keep forwards that could not be restored in the remote menu
-- test: cover multi-line find, paragraph motion, heading numbers, port parsing and showDocument
-- build: run the benchmark with the default configuration
-- perf: cache character positions in large files
-- fix: resend language server requests rejected for modified content
-- feat: fall back to the next language server when an automatic one fails to start
-- test: cover hash filter pinning, log read cancel, TypeScript 7 selection and mouse buttons over diffs
-- feat: keep the bookmarks tab when its file is closed
-- feat: list bookmarks of the whole workspace
-- feat: place hover and problem cards above the line when asked
-- fix: widen alerts to fit their buttons and wrap them in narrow windows
-- feat: add a setting to show hover cards above the line
-- refactor: name the tip layout flag after signature help
-- test: drop the double Shift recording test
-- fix: record double Shift when editing a shortcut
-- perf: place the window buttons without allocating each frame
-- test: drop redundant window button tests
-- fix: keep the maximized close from covering its neighbours
-- fix: widen the sidebar minimum only for left window buttons
-- fix: lay out the left window buttons per window
-- fix: stop watching the button layout when the portal has none
-- fix: create windows without waiting for the button layout
-- fix: step down into a shorter last grid row
-- docs: drop semicolons and outside references from block menu comments
-- test: cover pasting code blocks and copied list items
-- test: drop redundant block menu tests
-- fix: paste copied list items as sibling items
-- fix: keep blank lines inside pasted blocks
-- fix: report encrypted PDFs on Linux and test the poppler backend
-- docs: drop semicolons from the edit key comments
-- feat: put the settings close where the window close sits
-- feat: place the window buttons where the desktop puts them
-- feat: explain unknown keys in a server entry
-- feat: prefill the settings section when editing a server
-- feat: record the settings section of built-in servers
-- feat: keep tabs pasted into the find and replace fields
-- feat: accept line breaks in the find and replace fields
-- fix: test remote commands and git identity, keep host settings consistent
-- feat: add an option to number Markdown headings
-- feat: remember forwarded ports per host
-- feat: forward a port from a command and the remote status menu
-- feat: read forwarded ports from each host's settings
-- feat: list port forwards and stop them one at a time
-- feat: search recent folders by typing in the project menu
-- refactor: move the find bar drawing into its own module
-- feat: add Go to Implementation through the language server
-- feat: add bindable paragraph jump and select actions
-- feat: add paragraph motions to editor commands
-- refactor: move the Vim paragraph walk into winc-core
-- feat: match plain multiline queries line by line
-- feat: add a setting to keep Markdown tables within the text width
-- feat: handle the LSP window/showDocument request
-- refactor: share the recent entry ranking
-- fix: allow standard edit shortcuts in macOS save and open panels
-- fix: write replacement newlines with the document's line ending
-- refactor: move menu command labels and shortcuts into their own module
-- fix: explain that Vue scripts need typescript 5 or 6
-- fix: stop a superseded log read when the filter changes
-- fix: dim the old log rows while a new filter loads
-- fix: show a commit found by hash before the message search ends
-- fix: run mouse shortcuts across the Uncommitted Changes tab
-- feat: fall back to the TypeScript 7 language server
-- fix: use editor shortcuts for mouse buttons over diffs
-- feat: add the TypeScript 7 language server preset
-- fix: keep rest for HTTP files and check extension claims
-- fix: keep used terminals and complete the new settings
-- fix: complete preview jumps, terminal find and chord menu keys
