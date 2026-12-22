@@ -113,10 +113,7 @@ fn changes_wait_for_the_running_job_and_are_applied_after_it() {
     write(&root, "b.rs");
     index.apply(Changes {
         paths: vec![root.join("b.rs")],
-        rescan: false,
-        git: false,
-        repository: false,
-        git_config: false,
+        ..Default::default()
     });
     // 建表时可能已经看到了 `b.rs`，暂存的变化仍会被处理。
     let mut paths = Vec::new();
@@ -133,10 +130,7 @@ fn changes_wait_for_the_running_job_and_are_applied_after_it() {
     // 只修改了内容：后台检查后文件表不变。
     index.apply(Changes {
         paths: vec![root.join("a.rs")],
-        rescan: false,
-        git: false,
-        repository: false,
-        git_config: false,
+        ..Default::default()
     });
     woken
         .recv_timeout(std::time::Duration::from_secs(10))
@@ -164,19 +158,13 @@ fn too_many_changes_while_busy_become_one_walk() {
         .collect();
     index.apply(Changes {
         paths: many,
-        rescan: false,
-        git: false,
-        repository: false,
-        git_config: false,
+        ..Default::default()
     });
     assert!(index.queued.is_empty() && index.rewalk);
     // 已经确定要重新遍历，之后收到的变化不必再记录。
     index.apply(Changes {
         paths: vec![root.join("a.rs")],
-        rescan: false,
-        git: false,
-        repository: false,
-        git_config: false,
+        ..Default::default()
     });
     assert!(index.queued.is_empty());
     // 后台还在遍历时系统要求重新扫描（编译时持续写入）：不打断它，同样记为完成后重新遍历。
@@ -184,9 +172,7 @@ fn too_many_changes_while_busy_become_one_walk() {
     index.apply(Changes {
         paths: Vec::new(),
         rescan: true,
-        git: false,
-        repository: false,
-        git_config: false,
+        ..Default::default()
     });
     assert!(index.rewalk && !cancel.load(Ordering::Relaxed));
 
@@ -280,4 +266,33 @@ fn files_on_a_remote_host_are_listed_by_one_command_there() {
         );
     }
     winc_backend::remote::disconnect(&target);
+}
+
+#[cfg(unix)]
+#[test]
+fn file_index_follows_symlinked_directories_and_skips_cycles() {
+    use std::os::unix::fs::symlink;
+
+    let root = crate::test_util::scratch("picker-symlink-root");
+    let ext_a = crate::test_util::scratch("picker-symlink-a");
+    let ext_b = crate::test_util::scratch("picker-symlink-b");
+    std::fs::create_dir_all(ext_a.join("src")).unwrap();
+    std::fs::create_dir_all(ext_b.join("src")).unwrap();
+    std::fs::write(ext_a.join("src/a.rs"), "").unwrap();
+    std::fs::write(ext_b.join("src/b.rs"), "").unwrap();
+    symlink(&ext_a, root.join("project-a")).unwrap();
+    symlink(&ext_b, root.join("project-b")).unwrap();
+    symlink(&root, root.join("loop")).unwrap();
+    symlink(&ext_a, ext_a.join("again")).unwrap();
+
+    let index = FileIndex::collect_now(&root);
+    let mut all: Vec<String> = (0..index.len())
+        .map(|i| index.file(i).unwrap().path.to_owned())
+        .collect();
+    all.sort();
+    assert_eq!(all, ["project-a/src/a.rs", "project-b/src/b.rs"]);
+
+    let _ = std::fs::remove_dir_all(&root);
+    let _ = std::fs::remove_dir_all(&ext_a);
+    let _ = std::fs::remove_dir_all(&ext_b);
 }

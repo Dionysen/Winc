@@ -324,7 +324,7 @@ impl TerminalPanel {
             _ => (&mut self.tabs, &mut self.active),
         };
         if editor && !tabs.is_empty() {
-            super::insert_pane(tabs, 0, tab);
+            tabs[0].insert_pane(tab, None);
             *active = 0;
         } else {
             let slot = slot.unwrap_or(tabs.len()).min(tabs.len());
@@ -352,8 +352,7 @@ impl TerminalPanel {
         if let Some((at, root, pane)) = target {
             self.swap_group(at);
             self.active = root;
-            let (all, _) = self.take_group(root);
-            self.put_group(root, all, pane);
+            self.tabs[root].rotate_pane(pane);
             self.focus_sent = false;
         }
     }
@@ -825,11 +824,7 @@ impl App {
         if let Some(tab) = self.terminal.tab_mut() {
             self.scroll.bars.exchange(&mut tab.scrollbars, &area);
         }
-        for dock in Dock::ALL {
-            if self.has_aux_tabs_in(dock) && self.terminal.dock(dock).open {
-                self.ensure_terminal_dock_group(dock);
-            }
-        }
+        self.ensure_open_aux_dock_groups();
         if dropped {
             if self.focus.in_terminal() && !self.terminal.group_shown(self.terminal.group_at) {
                 self.set_focus(Focus::Editor);

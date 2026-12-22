@@ -20,14 +20,22 @@ export function msiVersion(version) {
 }
 
 // The update channel this repository publishes. Packages and appcasts are deployed under its URL; a
-// prerelease version (with "-", such as 1.2.0-beta.1) goes to the beta channel.
+// nightly prerelease (such as 1.2.0-nightly.1) goes to the nightly channel, and other prereleases
+// (such as 1.2.0-beta.1) go to the beta channel.
 //
 // `WINC_CHANNEL_BASE` overrides it for a build that serves its own channel; without it the base is
 // the GitHub Pages site of this repository (see FORK-RELEASE.md). The deployment workflow in
 // `.github/workflows/appcast-pages.yml` writes exactly this layout.
-export const channelOf = (version) => version.includes("-") ? "beta" : "stable";
+export const channelOf = (version) => {
+  if (/-nightly(?:\.|$)/.test(version)) return "nightly";
+  if (version.includes("-")) return "beta";
+  return "stable";
+};
 const CHANNEL_BASE = (process.env.WINC_CHANNEL_BASE || "https://dionysen.github.io/Winc").replace(/\/+$/, "");
-export const channelBase = (version) => `${CHANNEL_BASE}${channelOf(version) === "beta" ? "/beta" : ""}`;
+export const channelBase = (version) => {
+  const channel = channelOf(version);
+  return `${CHANNEL_BASE}${channel === "stable" ? "" : `/${channel}`}`;
+};
 
 // A fork installs beside the official build only when its bundle identifier differs.
 const IDENTIFIER = process.env.WINC_IDENTIFIER || "com.dionysen.winc";

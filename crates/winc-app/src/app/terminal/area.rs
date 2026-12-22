@@ -225,6 +225,15 @@ impl App {
         at
     }
 
+    /// 为所有仍开着且含辅助标签的面板补回宿主栏（如清理空终端栏之后）。
+    pub(in crate::app) fn ensure_open_aux_dock_groups(&mut self) {
+        for dock in Dock::ALL {
+            if self.has_aux_tabs_in(dock) && self.terminal.dock(dock).open {
+                self.ensure_terminal_dock_group(dock);
+            }
+        }
+    }
+
     /// 把正在看的面板终端移到当前编辑器窗格，shell 和拆分状态不变。
     pub(in crate::app) fn move_terminal_to_editor(&mut self) {
         if self.terminal_in_editor() {
@@ -543,7 +552,7 @@ impl App {
 
 /// 返回编辑区中的终端占用的范围：窗格的内容 `body` 向上延伸一个终端标签栏的高度，终端的内容
 /// 仍从 `body` 的上沿开始。
-fn lifted(body: Rect) -> Rect {
+pub(super) fn lifted(body: Rect) -> Rect {
     let lift = header_height(Rect::new(body.x, body.y - HEADER, body.w, 0.0));
     Rect::new(body.x, body.y - lift, body.w, body.h + lift)
 }
