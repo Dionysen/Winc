@@ -180,6 +180,7 @@ impl Setting {
             | Setting::DiffIndentHeuristic
             | Setting::StatusBar
             | Setting::FullTabNames
+            | Setting::ShowPreviewModeSwitcher
             | Setting::CloseTabOnDoubleClick
             | Setting::RenameOnTabClick
             | Setting::NewFileOnDoubleClick

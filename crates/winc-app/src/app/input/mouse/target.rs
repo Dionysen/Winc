@@ -161,7 +161,7 @@ impl App {
                 .iter()
                 .map(|h| h.tab.intersect(self.tabs.view)),
         );
-        if self.editor.active().is_some_and(|d| d.can_preview()) {
+        if self.preview_switcher_shown() {
             controls.push(l.preview);
         }
         if l.terminal_return.w > 0.0 {
@@ -639,7 +639,7 @@ impl App {
             return Target::TabList;
         }
         // 切换到不可预览的文件后，三段切换收起的动画过程中不响应点击。
-        if l.preview.contains(x, y) && self.editor.active().is_some_and(|d| d.can_preview()) {
+        if l.preview.contains(x, y) && self.preview_switcher_shown() {
             use winc_editor::PreviewMode::*;
             let segments = winc_layout::preview_segments(l.preview);
             // 按钮之间的空隙归属于距离较近的一段，否则点击空隙时没有响应。

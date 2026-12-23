@@ -319,6 +319,7 @@ impl SettingsPage {
                     t!("settings-group-tabs"),
                     vec![
                         S::PreviewOnClick,
+                        S::ShowPreviewModeSwitcher,
                         S::CloseTabOnDoubleClick,
                         S::RenameOnTabClick,
                         S::NewFileOnDoubleClick,
@@ -734,6 +735,7 @@ impl Setting {
             S::WholeLines | S::CursorStyle | S::SmoothCaret => SettingsPage::Editor,
             S::CursorBlinking | S::DragAndDrop | S::AutoPair(_) => SettingsPage::Editor,
             S::FullTabNames
+            | S::ShowPreviewModeSwitcher
             | S::CloseTabOnDoubleClick
             | S::RenameOnTabClick
             | S::NewFileOnDoubleClick

@@ -182,6 +182,8 @@ pub enum Setting {
     StatusBar,
     /// 编辑器的标签按文件名加宽，不截短文件名。
     FullTabNames,
+    /// 标签栏右端的「源代码 / 分栏 / 预览」三段切换（`editor.showPreviewModeSwitcher`）。
+    ShowPreviewModeSwitcher,
     /// 双击编辑器的标签时关闭该标签（`editor.closeTabOnDoubleClick`）。
     CloseTabOnDoubleClick,
     /// 单击当前标签时重命名其文件（`editor.renameOnTabClick`）。

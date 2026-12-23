@@ -180,13 +180,19 @@ impl App {
         l.tabs.w -= BUTTON + TAB_GAP;
     }
 
+    /// 标签栏右端是否显示「源代码 / 分栏 / 预览」三段切换。
+    pub(crate) fn preview_switcher_shown(&self) -> bool {
+        self.config.show_preview_mode_switcher != Some(false)
+            && self.editor.active().is_some_and(|d| d.can_preview())
+    }
+
     /// 当前文件能预览（SVG）时，在标签栏右端留出「源代码 / 分栏 / 预览」三个按钮，标签栏
     /// 让出这一块。
     ///
     /// 在可预览与不可预览的文件之间切换时，按钮组按比例从右侧展开或收起，标签栏随之让出或
     /// 收回空间。
     fn place_preview_button(&mut self) {
-        let present = self.editor.active().is_some_and(|d| d.can_preview());
+        let present = self.preview_switcher_shown();
         let share = self.motion.module_fx.preview.share(present);
         let l = &mut self.layout;
         l.preview = Rect::default();

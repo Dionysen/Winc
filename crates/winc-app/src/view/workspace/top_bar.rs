@@ -555,8 +555,8 @@ fn draw_terminal_return(app: &App, frame: &mut Frame<'_>) {
 fn draw_preview_button(app: &mut App, frame: &mut Frame<'_>) {
     use winc_editor::PreviewMode::*;
     let group = app.layout.preview;
-    let present = app.editor.active().is_some_and(|d| d.can_preview());
-    if present {
+    let present = app.preview_switcher_shown();
+    if app.editor.active().is_some_and(|d| d.can_preview()) {
         app.motion.module_fx.preview_mode = app.editor.active().map(|d| d.preview_mode());
     }
     let Some(current) = app.motion.module_fx.preview_mode.filter(|_| group.w > 0.0) else {
