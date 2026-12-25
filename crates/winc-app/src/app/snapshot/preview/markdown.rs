@@ -190,16 +190,27 @@ fn code_block_wrap_toggle_persists_state_and_enables_horizontal_scroller() {
     let wrapped_height = laid.blocks[0].block.height;
     assert!(laid.blocks[0].block.scrolls.is_empty());
 
-    // 悬停代码块露出换行切换按钮，点击后切换到横向滚动并记住状态。
+    // 鼠标滑过代码块不露出按钮；光标进入代码块后才显示换行切换，点击后切换到横向滚动并记住状态。
     let code_rect = app.hits.markdown_codes[0];
     app.on_mouse_move(code_rect.x + 12.0, code_rect.y + 12.0);
+    paint(&mut app);
+    assert!(
+        app.hits
+            .markdown_links
+            .iter()
+            .all(|(_, url, ..)| url != crate::app::preview::markdown::laid::CODE_WRAP),
+        "hovering a code block should not expose the wrap toggle"
+    );
+    app.focus = Focus::Editor;
+    app.start_live_editing();
+    put_caret(&mut app, "fn build_pipeline", false);
     shoot_if_asked(&mut app, "md-code-wrap-on");
     let idx = app
         .hits
         .markdown_links
         .iter()
         .position(|(_, url, ..)| url == crate::app::preview::markdown::laid::CODE_WRAP)
-        .expect("code block hover should expose wrap toggle button");
+        .expect("caret in the code block should expose wrap toggle button");
     app.open_markdown_link(idx);
     assert!(app.state.markdown_code_nowrap);
 

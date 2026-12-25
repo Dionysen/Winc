@@ -322,6 +322,8 @@ pub(in crate::view) fn draw(app: &mut App, frame: &mut Frame<'_>, area: Rect) {
     } else {
         (f32::NAN, f32::NAN)
     };
+    // 代码块工具栏跟随文字光标：光标位于该块中时显示，鼠标滑过不显示。
+    let code_leaf = app.code_tools_leaf();
     // 代码块的运行按钮把命令送到终端：终端模块关着时不出。
     let runnable = app.terminal_enabled();
     // 围栏代码块的语言按钮改写文档：只在可以直接编辑的预览中出现。
@@ -734,15 +736,16 @@ pub(in crate::view) fn draw(app: &mut App, frame: &mut Frame<'_>, area: Rect) {
                                 );
                             }
                         }
-                        let hovered =
-                            r.contains(mouse.0, mouse.1) && area.contains(mouse.0, mouse.1);
+                        let active = code_leaf.as_ref().is_some_and(|leaf| {
+                            crate::app::App::code_tools_on(leaf, &laid, i, *source)
+                        });
                         let copied = (copied_code.as_ref())
                             .is_some_and(|copied| std::sync::Arc::ptr_eq(copied, text));
-                        // 刚复制过的代码块，鼠标移开后「已复制」仍留在原处，直到到时收起。
-                        if copied && !hovered {
+                        // 刚复制过的代码块，光标离开后「已复制」仍留在原处，直到到时收起。
+                        if copied && !active {
                             copied_pill(frame, p, copy_button(r), pill_optical, area);
                         }
-                        if hovered {
+                        if active {
                             let button = copy_button(r);
                             // 复制按钮换成「已复制」，右边缘不变，其余按钮从它起向左依次排开。
                             let slot = if copied {

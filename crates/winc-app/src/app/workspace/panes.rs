@@ -527,7 +527,7 @@ impl App {
     }
 
     /// 鼠标在 `(x, y)` 时悬停的东西。在其他窗格上时按那个窗格判断，并记下是哪个窗格
-    /// （[`PaneUi::hover`]）；Markdown 预览里代码块的悬停也记在那个窗格。
+    /// （[`PaneUi::hover`]）；Markdown 预览里图片的悬停也记在那个窗格。
     pub(in crate::app) fn hover_here(&mut self, x: f32, y: f32) -> Hover {
         let pane = self
             .background_pane_at(x, y)

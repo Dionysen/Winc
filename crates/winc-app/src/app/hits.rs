@@ -184,14 +184,14 @@ pub struct Hits {
     pub(crate) markdown_images: Vec<crate::app::preview::markdown::resize::ImageAt>,
     /// 上一帧绘制的本地图片及其文件。
     pub(crate) markdown_pictures: Vec<(cpui_render::Rect, std::path::PathBuf)>,
-    /// 上一帧绘制的代码块（屏幕坐标）：鼠标移入、移出时重绘，以显示或隐藏复制按钮。
+    /// 上一帧绘制的代码块（屏幕坐标）。
     pub(crate) markdown_codes: Vec<cpui_render::Rect>,
     /// 编辑区顶部钉住的各行，绘制时记录，点击和悬停时使用。
     pub(crate) sticky: Vec<StickyRow>,
     /// 上一帧绘制了复制按钮的代码块的内容；按钮在 `links` 中只记录 `COPY`，点击时才取这里的
     /// 文字。
     ///
-    /// 与排版结果共用同一段文字：鼠标停在代码块上时每帧都要绘制按钮，无需每帧复制整块。
+    /// 与排版结果共用同一段文字：光标位于代码块中时每帧都要绘制按钮，无需每帧复制整块。
     pub(crate) markdown_copy: Option<std::sync::Arc<str>>,
     /// 上一帧绘制了全屏按钮的图的源码。
     ///

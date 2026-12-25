@@ -144,9 +144,15 @@ impl Cx<'_, '_> {
         let first = out.items.len() as u32;
         let preview = match block {
             Block::Math(..) => self.preview(block, x, below, width, env, out),
-            Block::Code { lang, text, .. } if lang == "mermaid" => {
-                self.diagram(text, x, below, width, env, &mut out.items)
-            }
+            Block::Code { lang, text, map } if lang == "mermaid" => self.diagram(
+                text,
+                x,
+                below,
+                width,
+                env,
+                &mut out.items,
+                map.source(0).and_then(|at| u32::try_from(at).ok()),
+            ),
             _ if html => self.preview(block, x, below, width, env, out),
             _ => None,
         };

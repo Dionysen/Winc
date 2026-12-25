@@ -178,7 +178,8 @@ fn tall_id(source: &str) -> u64 {
 impl Cx<'_, '_> {
     /// 排一张 mermaid 图，左上角在 `(x, y)`、最宽 `width`（逻辑像素），水平居中。
     ///
-    /// 认不出、不会画的图返回 `None`（按代码块显示）。
+    /// 认不出、不会画的图返回 `None`（按代码块显示）。`at` 是图在顶层块原文中的位置。
+    #[allow(clippy::too_many_arguments)]
     pub(crate) fn diagram(
         &mut self,
         source: &str,
@@ -187,6 +188,7 @@ impl Cx<'_, '_> {
         width: f32,
         env: Env,
         out: &mut Vec<Item>,
+        at: Option<u32>,
     ) -> Option<Laid> {
         let diagram = supported(source)?;
         let look = self.look(env);
@@ -323,14 +325,14 @@ impl Cx<'_, '_> {
         } else {
             h
         };
-        // 记录图所在的一栏：鼠标悬停时，栏的右上角显示全屏按钮和复制源码按钮。
+        // 记录图所在的一栏：光标位于该图的围栏中时，栏的右上角显示全屏按钮和复制源码按钮。
         out.push(Item::Code {
             rect: Rect::new(x, y, width.max(w), h),
             text: source.into(),
             chars: 0..0,
             diagram: true,
             command: false,
-            source: None,
+            source: at,
         });
         self.end_paragraph();
         Some(Laid {

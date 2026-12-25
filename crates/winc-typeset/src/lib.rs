@@ -480,7 +480,7 @@ pub enum Item {
         /// `[ ]` 在原文中的位置。
         source: u32,
     },
-    /// 代码块的范围和内容：鼠标悬停时右上角显示复制按钮。
+    /// 代码块的范围和内容：光标位于该块中时右上角显示复制按钮。
     ///
     /// `diagram` 为真时表示 mermaid 图的范围和源码，复制按钮左侧另显示全屏按钮；`command` 为真时
     /// 复制按钮左侧另显示「在终端中运行」按钮。
@@ -1105,7 +1105,17 @@ impl Cx<'_, '_> {
             Block::Heading(level, inline) => self.heading(*level, inline, x, y, width, env, out),
             Block::Code { lang, text, map } => {
                 let diagram = (lang == "mermaid")
-                    .then(|| self.diagram(text, x, y, width, env, &mut out.items))
+                    .then(|| {
+                        self.diagram(
+                            text,
+                            x,
+                            y,
+                            width,
+                            env,
+                            &mut out.items,
+                            map.source(0).and_then(|at| u32::try_from(at).ok()),
+                        )
+                    })
                     .flatten();
                 diagram.unwrap_or_else(|| {
                     self.code(

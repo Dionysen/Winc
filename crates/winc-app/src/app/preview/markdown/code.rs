@@ -1,10 +1,43 @@
-//! 可编辑的预览中，围栏代码块上的语言按钮：定位按钮所在的代码块，以及改写开围栏上的语言
-//! 标识。
+//! 围栏代码块上的按钮：光标所在的代码块，语言按钮定位，以及改写开围栏上的语言标识。
 
 use super::*;
 use winc_core::text::fence;
 
 impl App {
+    /// 代码块工具栏所跟随的叶子块：编辑区持有焦点、光标位于代码块或 HTML 块中时给出。
+    ///
+    /// 可编辑的预览在光标显示之后才给出，刚打开只阅读时不显示工具栏。拖选文字期间不给出。
+    pub(crate) fn code_tools_leaf(&self) -> Option<LiveLeaf> {
+        if self.focus != Focus::Editor || self.dragging() {
+            return None;
+        }
+        if self.markdown_live() && !self.live_caret_shown() {
+            return None;
+        }
+        let leaf = self.live_leaf()?;
+        (!leaf.prose && !leaf.table).then_some(leaf)
+    }
+
+    /// 顶层块 `block` 中原文位置为 `source` 的代码块或图，是否包含工具栏所跟随的光标。
+    ///
+    /// `source` 相对顶层块起点；没有对照时，光标位于该顶层块的非正文叶子块中即视为在其中。
+    pub(crate) fn code_tools_on(
+        leaf: &LiveLeaf,
+        laid: &crate::app::preview::markdown::laid::Laid,
+        block: usize,
+        source: Option<u32>,
+    ) -> bool {
+        if leaf.block != block {
+            return false;
+        }
+        let Some(rel) = source else {
+            return true;
+        };
+        let start = laid.ranges.get(block).map_or(0, |range| range.start);
+        let at = leaf.drift.moved_start(start.saturating_add(rel as usize));
+        leaf.leaf.start <= at && at <= leaf.leaf.end
+    }
+
     /// 原文位置 `at` 所在的围栏代码块的开围栏：这一行在文档中的起点（字节偏移）和这一行的原文。
     ///
     /// `at` 不在代码块的叶子块中、文档不是文本、或位置不在字符边界上时为 `None`；这一行不一定是
