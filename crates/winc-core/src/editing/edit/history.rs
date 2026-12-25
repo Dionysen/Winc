@@ -286,6 +286,36 @@ impl History {
         self.undo.last()
     }
 
+    /// 分组期间是否已有事务记入当前分组的撤销单元（[`History::begin_group`]）。
+    pub fn is_grouped(&self) -> bool {
+        self.groups > 0 && self.grouped
+    }
+
+    /// 把栈顶事务撤销后的选区改为 `before` 和 `extra_before`，重做后的选区改为 `after` 和
+    /// `extra_after`。撤销栈为空时不做任何事。
+    pub fn reselect_last(
+        &mut self,
+        before: Selection,
+        extra_before: Vec<Selection>,
+        after: Selection,
+        extra_after: Vec<Selection>,
+    ) {
+        if let Some(last) = self.undo.last_mut() {
+            last.before = before;
+            last.extra_before = extra_before;
+            last.after = after;
+            last.extra_after = extra_after;
+        }
+    }
+
+    /// 把栈顶事务重做后的选区改为 `after` 和 `extra_after`。撤销栈为空时不做任何事。
+    pub fn reselect_last_after(&mut self, after: Selection, extra_after: Vec<Selection>) {
+        if let Some(last) = self.undo.last_mut() {
+            last.after = after;
+            last.extra_after = extra_after;
+        }
+    }
+
     /// 撤销栈顶的事务，返回撤销后的选区和修改涉及的最小位置；撤销栈为空时返回 `None`。
     ///
     /// 临时编辑期间只撤销期间记录的事务，不越过开始时的位置。
@@ -539,9 +569,14 @@ fn can_merge(last: &Transaction, next: &Transaction) -> bool {
         return single && last.changes.len() == 1 && merge_deletes(prev, change).is_some();
     }
 
-    // 多光标键入：各光标都只插入了不含空白的文字，且选区接在上一次键入之后继续输入。
-    // 修改按顺序应用，直接接在上一次的修改之后即可，不必逐处检查是否相邻。
-    if !last.extra_after.is_empty() || !next.extra_before.is_empty() {
+    // 多光标键入或无 extra 的联动编辑多处键入：各处都只插入了不含空白的文字，且选区接在上一次
+    // 键入之后继续输入。修改按顺序应用，直接接在上一次的修改之后即可，不必逐处检查是否相邻。
+    if !last.extra_after.is_empty()
+        || !next.extra_before.is_empty()
+        || (last.changes.len() > 1
+            && next.changes.len() > 1
+            && last.changes.len().is_multiple_of(next.changes.len()))
+    {
         return last.after == next.before
             && last.extra_after == next.extra_before
             && next
@@ -550,7 +585,7 @@ fn can_merge(last: &Transaction, next: &Transaction) -> bool {
                 .all(|c| c.removed.is_empty() && !c.inserted.contains(char::is_whitespace));
     }
 
-    let (Some(prev), Some(change)) = (last.changes.last(), next.changes.first()) else {
+    let ([prev], [change]) = (last.changes.as_slice(), next.changes.as_slice()) else {
         return false;
     };
 
