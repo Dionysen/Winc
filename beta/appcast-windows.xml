@@ -3,20 +3,20 @@
   <channel>
     <title>winc</title>
     <item>
-      <title>0.3.1030-mine.1</title>
-      <sparkle:version>0.3.1030-mine.1</sparkle:version>
-      <sparkle:shortVersionString>0.3.1030-mine.1</sparkle:shortVersionString>
-      <enclosure url="https://dionysen.github.io/Winc/beta/Winc-0.3.1030-mine.1-windows-x64-setup.exe" length="10846350" type="application/octet-stream" sparkle:os="windows" arch="x86_64" installer="nsis" sparkle:edSignature="o+RhWEizYItAiQDJsXkL+heuBqO+TunWtv2m6L7WokmZ72ILvUeXLMBxjC/O+g7KWPmm8/5VlJr5DRHF2iQVDA=="/>
+      <title>0.3.1030-mine.3</title>
+      <sparkle:version>0.3.1030-mine.3</sparkle:version>
+      <sparkle:shortVersionString>0.3.1030-mine.3</sparkle:shortVersionString>
+      <enclosure url="https://dionysen.github.io/Winc/beta/Winc-0.3.1030-mine.3-windows-x64-setup.exe" length="12949128" type="application/octet-stream" sparkle:os="windows" arch="x86_64" installer="nsis" sparkle:edSignature="qJaDB5AMpwokone0zRweKcqvb1pCO76cRC1hmKjRx58DRZ252CnDRDXPnXyxpzrqi0H7dg3dCSWiqaesYeZzAQ=="/>
     </item>
     <item>
-      <title>0.3.1030-mine.1</title>
-      <sparkle:version>0.3.1030-mine.1</sparkle:version>
-      <sparkle:shortVersionString>0.3.1030-mine.1</sparkle:shortVersionString>
-      <enclosure url="https://dionysen.github.io/Winc/beta/Winc-0.3.1030-mine.1-windows-x64.msi" length="15241538" type="application/octet-stream" sparkle:os="windows" arch="x86_64" installer="msi" sparkle:edSignature="ZZXVWEJ0T+HX36NGdVq/fQ6KM2vhQaJ3rS0mX79g5/br/upD3FL2noZDgoM4sX2iRmH/Csyk4DLvtZYSXfMGBA=="/>
+      <title>0.3.1030-mine.3</title>
+      <sparkle:version>0.3.1030-mine.3</sparkle:version>
+      <sparkle:shortVersionString>0.3.1030-mine.3</sparkle:shortVersionString>
+      <enclosure url="https://dionysen.github.io/Winc/beta/Winc-0.3.1030-mine.3-windows-x64.msi" length="18325840" type="application/octet-stream" sparkle:os="windows" arch="x86_64" installer="msi" sparkle:edSignature="JDNWs/3aZYEi+tmRqfuCcsmtDVp2hr2Bwr2kqByI2mzTLWZlimuewsdh6EOdXYKc+MPaoRDviVty9QjPgFpSAQ=="/>
     </item>
   </channel>
 </rss>
 <!-- sparkle-signatures:
-edSignature: Nwl2s5ax2ZXe8PgwsN9haciCgB5imG7nGJGOKpjboxDKUMuH9HNpzZUfwZ/h14SgMh5E6dJaPEsqIZDvRFnpDA==
+edSignature: amYn5S4slpBo8e2Yc/LtigKYd4WP0VK6iNuJhJs0BRxr8DKSfXdq+XiONARXC4FupsuyjCUk6diPMujIdY2eCA==
 length: 1204
 -->

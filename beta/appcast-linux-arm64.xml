@@ -3,14 +3,14 @@
   <channel>
     <title>winc</title>
     <item>
-      <title>0.3.1030-mine.1</title>
-      <sparkle:version>0.3.1030-mine.1</sparkle:version>
-      <sparkle:shortVersionString>0.3.1030-mine.1</sparkle:shortVersionString>
-      <enclosure url="https://dionysen.github.io/Winc/beta/Winc-0.3.1030-mine.1-linux-arm64.AppImage" length="13892104" type="application/octet-stream" sparkle:os="linux" arch="aarch64" sparkle:edSignature="vDi2NTGUi9IoboPOC0WDNrq5rl6whQnDSht6zmnA88OOJSRIupLatYQ5Z+Jxms2/Qw32d8FET6WTd1lF6+pfDA=="/>
+      <title>0.3.1030-mine.3</title>
+      <sparkle:version>0.3.1030-mine.3</sparkle:version>
+      <sparkle:shortVersionString>0.3.1030-mine.3</sparkle:shortVersionString>
+      <enclosure url="https://dionysen.github.io/Winc/beta/Winc-0.3.1030-mine.3-linux-arm64.AppImage" length="15669768" type="application/octet-stream" sparkle:os="linux" arch="aarch64" sparkle:edSignature="TtNTBFMYePa619QQdaey3w1sI7cgBczj4DvHJSthRHC0vUaP7kFUfNVJ0NzWOTipy6eVYgXjEk1QDGl0caJ1DQ=="/>
     </item>
   </channel>
 </rss>
 <!-- sparkle-signatures:
-edSignature: 5QA4zdAseUXiJMfgCQ5ZiSF/iB0SXJQobSIKwSxoP8GujiIBJ3fGf4vy7bownDqJeT82PHKCyRNL3FOPCgg/Cw==
+edSignature: On2YnPKneUSkDtw8V+78D41QFkvGbExw8TRIr9TmlogEsmzPnVoNbfHluy/kTJnpVTeCr/FDiKr+dY4X1LILBg==
 length: 678
 -->

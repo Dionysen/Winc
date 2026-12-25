@@ -1,3 +1,8 @@
+## 0.3.1030-mine.3 · 2026-12-25
+
+- release: 0.3.1030-mine.3
+- fix: restore LF endings in Linux packaging scripts
+
 ## 0.3.1030-mine.1 · 2026-12-22
 
 - perf: read the hovered menu font in the background
@@ -203,109 +208,6 @@
 - fix: avoid replacing directories on Windows and normalize LSP test paths
 - fix: isolate LSP project state, refresh installs, and harden config saves
 - feat: support keymap profile selection, custom file import, and skipped list
-
-## 0.2.992-mine.1 · 2026-12-12
-
-- fix(release): keep the prerelease tilde literal in deb and rpm versions
-- release: 0.2.992-mine.1
-- chore: ignore exported update signing seeds
-- feat(release): publish this fork's own update channel
-- fix: keep whole-file source actions from lighting the gutter bulb
-- fix: start a repainting terminal on a clean screen after restoring its output
-- fix: format F# with Fantomas through a temporary file
-- fix: point official plugins at DEEIX-AI/winc-plugins
-- refactor: split the path and filter settings out of the file tree group
-- fix: reduce the descriptions of the new settings to one plain sentence
-- refactor: split files that grew past the line limit
-- feat: link plain names and ~ paths in the terminal
-- fix: read clipboard images on Windows without arboard
-- feat: add editor.httpResponseBeside to show HTTP responses in a pane beside the request
-- feat: add editor.maxTabs to close the least recently used tabs past a limit
-- feat: pin tabs so they stay left and survive closing the others
-- feat: pin recent projects to the top of the start page and recent list
-- feat: mark the changes of every repository in the file tree
-- feat: pinch with two fingers to zoom the editor, terminal and Markdown preview
-- fix: run toolbar and panel buttons on release instead of press
-- fix: fold the script and style blocks of single-file components
-- feat: pause the file mask in the sidebar search without clearing it
-- feat: add markdown.frontVertical to lay front matter out one key per row
-- feat: lock editing in the Markdown preview from the status bar
-- fix: keep brackets and display formulas when pasting HTML into the preview
-- feat: confirm a copied code block in place
-- feat: explain how to install the remote server program offline
-- feat: undo consecutive deletes as one step
-- feat: rename a file from its tab menu
-- fix: use the project's own name in the window title at launch
-- feat: keep the recent notices button in the status bar
-- fix: find the repositories of restored folders when switching folders
-- fix: keep the log panel buttons in place while the panels fold
-- feat: cherry-pick several selected commits from the log at once
-- feat: choose the separators used by Copy Path and Copy Relative Path
-- feat: zoom the Markdown preview with the wheel and add a switch for wheel zoom
-- refactor: share the press-switch checks and let the last window follow the active one
-- test: cover token rules and shebang detection of the new limn languages
-- fix: record the open windows while running
-- fix: keep the caret in place for global mouse button bindings
-- fix: tidy the plugin settings pages and their wording
-- fix: name the program when a plugin command cannot find it
-- perf: watch only the folders a plugin is read from
-- perf: match plugin command problems while reading and keep only the output a command uses
-- test: remove plugin tests that only check layout and listing
-- fix: run plugin commands on remote hosts with the host's variables, shell and clean output
-- fix: ask again when a local plugin package changes
-- fix: list the shortcuts a plugin replaces before enabling it
-- fix: ask before a project turns on a disabled plugin
-- fix: limit the plugin manifest size
-- fix: insert snippet completions without waiting for resolve
-- fix: bound snippet expansion
-- fix: apply plugin file types to usages, diffs and the default language
-- fix: keep executable bits when packing and installing plugins
-- fix: keep plugin secrets out of process arguments
-- fix: reject plugin command lines whose variables cannot stay literal
-- feat: color Prolog and SPARQL variables
-- feat: handle Handlebars like the other HTML templates
-- feat: highlight thirty more languages with limn grammars
-- feat: highlight Cangjie with the limn grammar
-- build: upgrade limn-hl to 0.9.0
-- fix: bound Replace All and keep the branch name inputs as they were
-- fix: widen the label column so Based On keeps its margin
-- fix: keep the markdown preview still when images load
-- fix: keep the window on the new screen when dragging across scales
-- fix: explain invalid branch names instead of dropping characters
-- fix: turn off the input method while a chord waits
-- fix: replace all matches beyond the match window
-- docs: use absolute links in the contributing guide and add a Discord badge
-- feat(settings): add markdown table bleed option to expand wide tables
-- chore: bump up to v0.2.991
-- test: remove snapshot, layout and duplicate tests
-- chore: upgrade CPUI to 0.2.1 and use its icon placement
-- fix: keep added lines that start with plus signs and harden credential and save permissions
-- fix(ui): draw the more icon's dots as filled dots
-- fix(markdown): highlight code blocks by their fence language aliases
-- feat(syntax): resolve more code-fence language aliases
-- feat(markdown): tint quote blocks and pad them like paragraphs
-- fix(ui): keep narrow dividers easy to grab
-- test(settings): cover the window margin and panel gap
-- feat(settings): let the window margin and panel gap be adjusted
-- refactor(ui): carry the window margin and panel gap on the layout
-- test(markdown): cover the callout card layout
-- feat(markdown): restyle alerts as Inimark callout cards
-- feat(markdown): zoom the preview with the modifier and wheel
-- test(markdown): cover the vertical front matter header column
-- feat(markdown): draw the vertical front matter keys as a header column
-- revert: drop the table column color setting
-- test(markdown): cover the vertical front matter switch
-- feat(markdown): add a vertical front matter switch
-- feat(markdown): parse the preview with the configured front matter layout
-- feat(preview): lay front matter out vertically when asked
-- feat(markdown): make table column lines color configurable
-- feat(markdown): add a switch for code block borders
-- feat(markdown): add a table width switch and code block borders
-- feat(markdown): make table grid lines and heading rules configurable
-- test: cover markdown style config and typeset radii
-- 设置 UI「外观」组与预览重排
-- 经 Cx 接通 typeset 行距、块距与圆角
-- 在 winc-config 增加 markdown 样式字段与读写
 
 ## 0.2.992-mine.1 · 2026-12-12
 
